@@ -5,6 +5,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $endpoint = 'http://127.0.0.1:8765/api/settings'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'laptop-stats.html') -Raw -Encoding UTF8
+$font = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2'))
+$html = $html.Replace('assets/geist-latin.woff2', 'data:font/woff2;base64,' + [Convert]::ToBase64String($font))
 $snapshot = Invoke-WebRequest -Uri $endpoint -TimeoutSec 10
 $settings = $snapshot.Content | ConvertFrom-Json
 $version = @($snapshot.Headers['X-Config-Version'])[0]

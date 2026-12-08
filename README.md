@@ -26,6 +26,8 @@ pwsh -NoProfile -File .\Install-LaptopStats.ps1
 
 The installer replaces the Desk layout with **Laptop**, showing CPU load, GPU load, memory used, GPU temperature, free space on C:, and network throughput. All six readings and their 60-second graphs are visible together. The network graph includes separate download and upload lines. The display uses PhoneBox's live telemetry and keeps the samples in memory while the widget is open.
 
+The installer embeds the [Geist](https://vercel.com/font) Latin font locally. [SIL Open Font License](assets/geist-OFL.txt)
+
 ## Codex usage page
 
 With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
