@@ -7,7 +7,8 @@ $endpoint = 'http://127.0.0.1:8765/api/settings'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'control-deck-header.html') -Raw -Encoding UTF8
 $font = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2'))
 $html = $html.Replace('assets/geist-latin.woff2', 'data:font/woff2;base64,' + [Convert]::ToBase64String($font))
-$icons = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/windows-controls-icons.png'))
+$iconAsset = 'assets/windows-controls.svg'
+$icons = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $iconAsset))
 $dashboardDirectory = Join-Path $env:LOCALAPPDATA 'PhoneBox/dashboard'
 $closeScript = Join-Path $dashboardDirectory 'Close-LaptopApps.ps1'
 $windowsPowerShell = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
@@ -86,7 +87,7 @@ $mediaWidgets = @(
        options = @{ title = 'App mixer'; layout = 'vertical' }; appearance = $mixerCard }
 )
 $systemHtml = $html.Replace('<body data-view="audio">', '<body data-view="system">')
-$systemHtml = $systemHtml.Replace('assets/windows-controls-icons.png', 'data:image/png;base64,' + [Convert]::ToBase64String($icons))
+$systemHtml = $systemHtml.Replace($iconAsset, 'data:image/svg+xml;base64,' + [Convert]::ToBase64String($icons))
 $systemWidgets = @(
     @{ id = 'laptop-system-panel'; type = 'html'; x = 0; y = 0; w = 12; h = 6
        options = @{ html = $systemHtml; transparent = $true }; appearance = $headerAppearance }

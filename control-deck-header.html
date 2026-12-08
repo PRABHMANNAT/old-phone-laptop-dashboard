@@ -33,43 +33,51 @@
   body:not([data-view="media"]) .media-only,
   body:not([data-view="system"]) .system-only { display: none; }
   body[data-view="system"] {
-    display: grid; grid-template-rows: clamp(48px, 15vh, 75px) minmax(0, 1fr);
-    gap: clamp(9px, 2.3vmin, 18px);
-    padding: 0 clamp(11px, 2.5vw, 28px) clamp(9px, 2.5vh, 16px);
-    border-radius: 14px; background: #090909;
+    display: grid; grid-template-rows: clamp(47px, 15vh, 67px) minmax(0, 1fr);
+    padding: 0 clamp(8px, 2.2vw, 22px) clamp(8px, 2.5vh, 15px);
+    background: #0b0d0f;
   }
-  body[data-view="system"] header { padding-inline: 0; }
+  body[data-view="system"] header { padding: 0 6px; border-color: #282b2e; }
+  body[data-view="system"] h1 { font-weight: 610; }
+  body[data-view="system"] nav .system-only {
+    display: inline-flex; align-items: center; gap: .55em;
+    padding: 0 8px; border: 0; background: transparent; color: #c4cbd0;
+    font-weight: 500;
+  }
+  body[data-view="system"] nav .system-only::before {
+    content: ""; width: .55em; height: .55em; transform: rotate(-45deg);
+    border: solid currentColor; border-width: 1.8px 0 0 1.8px;
+  }
   .action-grid {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(98px, 1fr));
-    min-height: 0; padding: 2px; overflow: auto;
-    gap: clamp(6px, 1.7vmin, 13px);
+    min-height: 0; padding: 3px; overflow: auto;
+    gap: 0 clamp(2px, .65vw, 10px);
   }
   .action-grid > button {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: .6em; min-width: 0; padding: 4px;
+    gap: clamp(5px, 2.2vh, 10px); min-width: 0; padding: 3px 1px;
     background: transparent; border-color: transparent; border-radius: 15px;
     text-align: center; white-space: normal;
   }
-  .action-grid strong { min-height: 2.2em; font-size: clamp(12px, 2.45vw, 17px); line-height: 1.1; letter-spacing: -.018em; font-weight: 590; }
+  .action-grid strong {
+    font-size: clamp(12px, 2.08vw, 16px); line-height: 1.15;
+    letter-spacing: -.018em; font-weight: 540; color: #f2f3f4;
+  }
   .action-grid small { color: #c5c5c5; font-size: clamp(10px, 1.6vw, 12px); line-height: 1.18; }
   .action-face {
-    display: grid; place-items: center; flex: none; width: min(100%, clamp(47px, 18.5vmin, 75px)); aspect-ratio: 1;
-    border: 1px solid var(--icon-edge, #3a3a3d); border-radius: 23%;
-    background: var(--icon-surface, #222225);
+    display: grid; place-items: center; flex: none; width: min(100%, clamp(47px, 22vmin, 82px)); aspect-ratio: 1;
+    border-radius: 26%; background: linear-gradient(150deg, #383d42, #24282c 55%, #1c2023);
+    box-shadow: inset 0 1px 0 #50565a, inset 0 0 0 1px #34393d;
   }
   .control-icon {
-    width: 69%; aspect-ratio: 1;
-    background: url("assets/windows-controls-icons.png") var(--x, 0%) var(--y, 0%) / 400% 300% no-repeat;
+    width: 100%; height: 100%;
+    background: url("assets/windows-controls.svg") var(--x, 0%) var(--y, 0%) / 400% 300% no-repeat;
   }
-  [data-tone="blue"] { --icon-surface: #202e42; --icon-edge: #3b4e6a; }
-  [data-tone="green"] { --icon-surface: #20342f; --icon-edge: #36584d; }
-  [data-tone="violet"] { --icon-surface: #30293d; --icon-edge: #504361; }
-  .action-grid > button:active { background: #171717; }
-  .action-grid > button[data-armed="true"] { border-color: #4a4a4a; background: #181818; }
-  .action-grid > button[data-armed="true"] .action-face { width: min(100%, clamp(37px, 15vmin, 60px)); background: #f5f5f5; border-color: #f5f5f5; }
-  .action-grid > button[data-armed="true"] strong { min-height: 0; }
-  .action-grid > button[data-armed="true"] .control-icon { filter: invert(1); }
+  .action-grid > button:active .action-face { box-shadow: inset 0 0 0 2px #b1bbc3; }
+  .action-grid > button[data-armed="true"] { gap: 3px; border-color: #76665a; background: #22201f; }
+  .action-grid > button[data-armed="true"] .action-face { width: min(100%, clamp(34px, 15vmin, 54px)); }
+  .action-grid > button[data-armed="true"] small { color: #f1cfaa; }
   @media (max-aspect-ratio: 1/1) {
     body[data-view="system"] { grid-template-rows: auto minmax(0, 1fr); }
     body[data-view="system"] header { flex-wrap: wrap; padding-block: 8px; }
@@ -91,7 +99,7 @@
     <button class="media-only" data-page="laptop-control-deck" type="button" disabled>← Audio</button>
     <button class="media-only" data-shortcut="laptop-deck-sound-settings" type="button" disabled>Sound settings</button>
     <button class="media-only" data-page="laptop-system-controls" type="button" disabled>Laptop Controls →</button>
-    <button class="system-only" data-page="laptop-media-system" type="button" disabled>← Media &amp; Sound</button>
+    <button class="system-only" data-page="laptop-media-system" type="button" disabled>Media &amp; Sound</button>
   </nav>
 </header>
 <main class="action-grid system-only" aria-label="Windows shortcuts">
@@ -99,21 +107,21 @@
       <span class="action-face" aria-hidden="true"><span class="control-icon"></span></span>
       <strong>Show Desktop</strong>
     </button>
-    <button data-shortcut="laptop-deck-explorer" data-tone="blue" type="button" disabled>
+    <button data-shortcut="laptop-deck-explorer" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%"></span></span>
       <strong>File Explorer</strong>
     </button>
-    <button data-shortcut="laptop-deck-task-manager" data-tone="violet" type="button" disabled>
+    <button data-shortcut="laptop-deck-task-manager" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%"></span></span>
       <strong>Task Manager</strong>
     </button>
-    <button data-shortcut="laptop-deck-quick-settings" data-tone="green" type="button" disabled>
+    <button data-shortcut="laptop-deck-quick-settings" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:100%"></span></span>
       <strong>Quick Settings</strong>
     </button>
-    <button data-shortcut="laptop-deck-windows-settings" type="button" disabled>
+    <button data-shortcut="laptop-deck-windows-settings" aria-label="Windows Settings" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--y:50%"></span></span>
-      <strong>Windows Settings</strong>
+      <strong>Settings</strong>
     </button>
     <button data-shortcut="laptop-deck-lock" data-confirm="Confirm lock" data-detail="Sign in to resume" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%;--y:50%"></span></span>
@@ -123,19 +131,19 @@
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%;--y:50%"></span></span>
       <strong>Reset Display</strong><small hidden></small>
     </button>
-    <button data-shortcut="laptop-deck-screenshot" data-tone="blue" type="button" disabled>
+    <button data-shortcut="laptop-deck-screenshot" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:100%;--y:50%"></span></span>
       <strong>Screenshot</strong>
     </button>
-    <button data-shortcut="laptop-deck-snip" data-tone="blue" type="button" disabled>
+    <button data-shortcut="laptop-deck-snip" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--y:100%"></span></span>
       <strong>Snip Area</strong>
     </button>
-    <button data-shortcut="laptop-deck-display-mode" data-tone="green" type="button" disabled>
+    <button data-shortcut="laptop-deck-display-mode" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%;--y:100%"></span></span>
       <strong>Display Mode</strong>
     </button>
-    <button data-shortcut="laptop-deck-windows-notifications" data-tone="violet" type="button" disabled>
+    <button data-shortcut="laptop-deck-windows-notifications" type="button" disabled>
       <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%;--y:100%"></span></span>
       <strong>Notifications</strong>
     </button>
