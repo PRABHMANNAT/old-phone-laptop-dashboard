@@ -2,7 +2,7 @@
 
 A landscape clock screen for [PhoneBox](https://github.com/ersinkoc/phonebox). India is on the left and Sydney, Australia is on the right. Each clock has a 12-hour display, AM or PM, and its local date.
 
-The widget renders in PhoneBox’s Custom HTML sandbox. It uses the device clock and standard time zones to handle midnight and Sydney daylight saving time. It refreshes once per minute without animation, downloads, or a separate server.
+The widget renders in PhoneBox’s Custom HTML sandbox. It uses the device clock and standard time zones to handle midnight and Sydney daylight saving time. It refreshes once per minute. The installer embeds the two monochrome WebP photographs for offline display.
 
 ## Install on Windows
 
@@ -15,3 +15,10 @@ pwsh -NoProfile -File .\Install-ClockPage.ps1
 The script adds **World Clock** as the first page and makes it the home page. Running it again updates the same page. Landscape mode gives both clocks the most room. The other pages stay available through the PhoneBox page buttons.
 
 Open `clock.html` directly in a browser to preview the clocks.
+
+## Photo credits
+
+- Golden Temple by Raavimohantydelhi. [Original photograph](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Sydney Opera House by Tim Sheerman-Chase. [Original photograph](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+
+Both photographs were cropped, resized, and converted to monochrome. Each modified image retains its listed license.
