@@ -6,10 +6,10 @@ The widget renders in PhoneBox’s Custom HTML sandbox. It uses the device clock
 
 ## Install on Windows
 
-Start the PhoneBox agent. From the cloned repository, run this in PowerShell:
+Start the PhoneBox agent. From the cloned repository, run the installer with PowerShell 7:
 
 ```powershell
-.\Install-ClockPage.ps1
+pwsh -NoProfile -File .\Install-ClockPage.ps1
 ```
 
 The script adds **World Clock** as the first page and makes it the home page. Running it again updates the same page. Landscape mode gives both clocks the most room. The other pages stay available through the PhoneBox page buttons.
