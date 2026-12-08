@@ -22,18 +22,13 @@ if (-not $page) {
     $page = [pscustomobject]@{ id = 'usage'; title = 'Usage'; enabled = $true; widgets = @() }
     $settings.pages += $page
 }
-$native = @($page.widgets | Where-Object {
-    $_.id -ne 'codex-dashboard' -and -not (
-        $_.type -eq 'quotas' -and ($_.id -eq 'quota' -or 'codex' -in $_.options.providers))
+$unrelated = @($page.widgets | Where-Object {
+    $_.id -ne 'codex-dashboard' -and
+    -not ($_.type -eq 'command' -and $_.id -eq 'claude-local') -and
+    -not ($_.type -eq 'quotas' -and ($_.id -eq 'quota' -or 'codex' -in $_.options.providers))
 })
-if ($native.Count -gt 1 -or ($native.Count -eq 1 -and $native[0].id -ne 'claude-local')) {
+if ($unrelated.Count) {
     throw 'The Usage page contains other widgets. Move them to a different page before installing this layout.'
-}
-if ($native.Count) {
-    $native[0].x = 0
-    $native[0].y = 5
-    $native[0].w = 12
-    $native[0].h = 1
 }
 $page.widgets = @([pscustomobject]@{
     id = 'codex-dashboard'
@@ -41,10 +36,10 @@ $page.widgets = @([pscustomobject]@{
     x = 0
     y = 0
     w = 12
-    h = 6 - $native.Count
+    h = 6
     options = @{ html = $html; transparent = $true }
     appearance = @{ style = 'seamless'; padding = 0; border = $false; shadow = $false }
-}) + $native
+})
 $page.enabled = $true
 $settings.codexBar | Add-Member -NotePropertyName codexLiveQuota -NotePropertyValue $true -Force
 $settings.codexBar.providers = @($settings.codexBar.providers + 'codex' | Select-Object -Unique)
