@@ -34,7 +34,7 @@
     gap: clamp(8px, 2.2vmin, 20px);
     overflow: auto;
   }
-  .page-header, .page-status, .tile-header {
+  .page-header, .page-status {
     display: flex; justify-content: space-between; align-items: center; gap: .55rem;
   }
   h1 { color: var(--muted); font-size: 1rem; font-weight: 550; letter-spacing: -.02em; line-height: 1.2; }
@@ -54,7 +54,7 @@
   .tile {
     --trace: #4cebb0;
     min-width: 0; min-height: 0; padding: .63rem .77rem .62rem;
-    display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .38rem;
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .58rem;
     background: var(--panel);
     border: 1px solid var(--edge); border-radius: .54rem;
   }
@@ -63,20 +63,23 @@
   .tile[data-metric="temp"] { --trace: #ffa16b; }
   .tile[data-metric="disk"] { --trace: #d5e97b; }
   .tile[data-metric="network"] { --trace: #56e3f9; --upload: #ef8cda; }
-  .tile-header { align-items: baseline; gap: .4rem; }
+  .tile-header {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+  }
   .tile h2 {
-    flex: 0 0 auto; max-width: 100%; font-size: 1.48rem; font-weight: 650; line-height: 1.08; letter-spacing: -.032em;
+    font-size: min(1.43rem, 2.5vw); font-weight: 650; line-height: 1.08; letter-spacing: -.032em;
   }
   .tile-header .note {
-    color: var(--muted); text-align: end; font-size: .78rem; line-height: 1.2;
-    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    color: var(--muted); font-size: .78rem; line-height: 1.2; min-height: 1.2em; margin-top: .32rem;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
-  .reading { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .reading { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .reading strong {
-    color: var(--text); font-size: clamp(31px, 13.2vh, 104px);
+    color: var(--text); font-size: clamp(24px, min(9.3vh, 4.5vw), 82px);
     font-weight: 580; letter-spacing: -.052em; line-height: .9;
   }
-  .reading small { color: var(--muted); font-size: 1.15rem; font-weight: 520; margin-left: .28em; }
+  .reading small { color: var(--muted); font-size: 1.05rem; font-weight: 520; }
+  .reading small:not(:empty) { margin-left: .25em; }
   .plot {
     min-width: 0; min-height: 0; display: grid;
     grid-template-columns: minmax(0, 1fr) 3.4rem; gap: .36rem;
@@ -99,14 +102,17 @@
   @media (max-aspect-ratio: 1/1) {
     .dashboard { min-height: 100%; height: auto; grid-template-rows: auto auto; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(140px, 22vh); }
-    .tile-header { display: block; }
-    .tile h2 { font-size: clamp(.96rem, 4.2vw, 1.48rem); }
-    .tile-header .note { text-align: start; margin-top: .15rem; }
-    .reading strong { font-size: clamp(27px, 8vw, 78px); }
+    .tile h2 { font-size: clamp(.96rem, 3.1vw, 1.43rem); }
+    .reading strong { font-size: clamp(22px, 5.2vw, 54px); }
   }
   @media (max-width: 420px) {
     .page-header { flex-wrap: wrap; }
     .tile { padding-inline: .58rem; }
+  }
+  @media (max-width: 420px) and (max-aspect-ratio: 1/1) {
+    .tiles { grid-template-columns: 1fr; }
+    .tile h2 { font-size: 1.2rem; }
+    .reading strong { font-size: clamp(28px, 8vw, 42px); }
   }
 </style>
 </head>
@@ -118,33 +124,45 @@
   </header>
   <div class="tiles">
     <section class="tile" data-metric="cpu" aria-labelledby="cpu-title">
-      <div class="tile-header"><h2 id="cpu-title">CPU load</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="cpu-title">CPU load</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot"><canvas aria-label="CPU load over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
     </section>
     <section class="tile" data-metric="gpu" aria-labelledby="gpu-title">
-      <div class="tile-header"><h2 id="gpu-title">GPU load</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="gpu-title">GPU load</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot"><canvas aria-label="GPU load over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
     </section>
     <section class="tile" data-metric="ram" aria-labelledby="ram-title">
-      <div class="tile-header"><h2 id="ram-title">Memory used</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="ram-title">Memory used</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot"><canvas aria-label="Memory used over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
     </section>
     <section class="tile" data-metric="temp" aria-labelledby="temp-title">
-      <div class="tile-header"><h2 id="temp-title">GPU temperature</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="temp-title">GPU temp</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot"><canvas aria-label="GPU temperature over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
     </section>
     <section class="tile" data-metric="disk" aria-labelledby="disk-title">
-      <div class="tile-header"><h2 id="disk-title">C: free space</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="disk-title">C: free space</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot"><canvas aria-label="C drive free space over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
     </section>
     <section class="tile" data-metric="network" aria-labelledby="network-title">
-      <div class="tile-header"><h2 id="network-title">Network</h2><p class="note"></p></div>
-      <p class="reading"><strong>–</strong><small></small></p>
+      <header class="tile-header">
+        <div><h2 id="network-title">Network</h2><p class="note"></p></div>
+        <p class="reading"><strong>–</strong><small></small></p>
+      </header>
       <figure class="plot">
         <canvas aria-label="Download and upload rates over the last minute" role="img"></canvas>
         <div class="scale" aria-hidden="true">
