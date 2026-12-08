@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>India and Sydney clocks</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", sans-serif;
+    --inset: clamp(8px, 1.5vmin, 18px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { overflow: hidden; }
+
+  .clocks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--inset);
+    height: 100%;
+    padding: var(--inset);
+  }
+  .clock {
+    --light: #ffe2bf;
+    --muted: #ddc2a6;
+    --surface: #1b150f;
+    --glow: #392314;
+    --edge: #433121;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(10px, 3vh, 32px);
+    min-width: 0;
+    padding: clamp(8px, 2vw, 24px);
+    border: 1px solid var(--edge);
+    border-radius: clamp(16px, 4vmin, 36px);
+    background: radial-gradient(ellipse at 50% 100%, var(--glow), var(--surface) 85%);
+    color: var(--light);
+  }
+  .clock--sydney {
+    --light: #d7ebff;
+    --muted: #adc8e4;
+    --surface: #101822;
+    --glow: #182f49;
+    --edge: #293e55;
+  }
+  .place {
+    margin: 0;
+    font-size: clamp(12px, 2.65vw, 36px);
+    font-weight: 550;
+    letter-spacing: -.025em;
+    text-align: center;
+  }
+  .hour {
+    font-size: min(15.4vw, 34vh);
+    font-weight: 580;
+    font-variant-numeric: tabular-nums;
+    line-height: .96;
+    letter-spacing: -.075em;
+    white-space: nowrap;
+    padding-inline-end: .075em;
+  }
+  .context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .62em;
+    color: var(--muted);
+    font-size: clamp(11px, 2.12vw, 28px);
+    line-height: 1.2;
+    text-align: center;
+  }
+  .period {
+    padding: .33em .58em;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    color: var(--light);
+    font-size: .8em;
+    font-weight: 650;
+    letter-spacing: .045em;
+  }
+</style>
+</head>
+<body>
+  <main class="clocks" aria-label="World clocks">
+    <section class="clock" aria-labelledby="india" data-zone="Asia/Kolkata">
+      <h2 class="place" id="india">India</h2>
+      <time class="hour"></time>
+      <div class="context"><span class="period"></span><span class="date"></span></div>
+    </section>
+    <section class="clock clock--sydney" aria-labelledby="sydney" data-zone="Australia/Sydney">
+      <h2 class="place" id="sydney">Sydney, Australia</h2>
+      <time class="hour"></time>
+      <div class="context"><span class="period"></span><span class="date"></span></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const minuteMs = 60_000;
+      const clocks = Array.from(document.querySelectorAll("[data-zone]"), (card) => {
+        const timeZone = card.dataset.zone;
+        return {
+          time: new Intl.DateTimeFormat("en-US", {
+            timeZone, hour: "numeric", minute: "2-digit", hour12: true,
+          }),
+          date: new Intl.DateTimeFormat("en-GB", {
+            timeZone, weekday: "short", day: "numeric", month: "short",
+          }),
+          hour: card.querySelector(".hour"),
+          period: card.querySelector(".period"),
+          day: card.querySelector(".date"),
+        };
+      });
+
+      function render() {
+        const now = new Date();
+        for (const clock of clocks) {
+          const parts = Object.fromEntries(clock.time.formatToParts(now).map(({ type, value }) => [type, value]));
+          clock.hour.textContent = parts.hour + ":" + parts.minute;
+          clock.hour.dateTime = now.toISOString();
+          clock.period.textContent = parts.dayPeriod;
+          clock.day.textContent = clock.date.format(now);
+        }
+      }
+
+      let timer;
+      function refresh() {
+        clearTimeout(timer);
+        if (document.hidden) return;
+        render();
+        timer = setTimeout(refresh, minuteMs - (Date.now() % minuteMs) + 25);
+      }
+      document.addEventListener("visibilitychange", refresh);
+      refresh();
+    })();
+  </script>
+</body>
+</html>
