@@ -24,7 +24,7 @@ With PhoneBox running, apply the six-stat layout from PowerShell 7:
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
 ```
 
-The installer replaces the Desk layout with **Laptop**, showing CPU load, GPU load, memory used, GPU temperature, free space on C:, and network throughput. The display uses PhoneBox's existing live telemetry and keeps a short in-memory history for the activity bars. It needs no supplemental collector or network service.
+The installer replaces the Desk layout with **Laptop**, showing CPU load, GPU load, memory used, GPU temperature, free space on C:, and network throughput. Tap a stat to show its large reading and a 60-second graph. The network graph includes separate download and upload lines. The display uses PhoneBox's live telemetry and keeps the samples in memory while the widget is open.
 
 ## Codex usage page
 
