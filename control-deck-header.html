@@ -33,21 +33,13 @@
   body:not([data-view="media"]) .media-only,
   body:not([data-view="system"]) .system-only { display: none; }
   body[data-view="system"] {
-    display: grid; grid-template-rows: clamp(47px, 15vh, 67px) minmax(0, 1fr);
+    display: grid; grid-template-rows: clamp(31px, 10vh, 42px) minmax(0, 1fr);
     padding: 0 clamp(8px, 2.2vw, 22px) clamp(8px, 2.5vh, 15px);
     background: #0b0d0f;
   }
   body[data-view="system"] header { padding: 0 6px; border-color: #282b2e; }
-  body[data-view="system"] h1 { font-weight: 610; }
-  body[data-view="system"] nav .system-only {
-    display: inline-flex; align-items: center; gap: .55em;
-    padding: 0 8px; border: 0; background: transparent; color: #c4cbd0;
-    font-weight: 500;
-  }
-  body[data-view="system"] nav .system-only::before {
-    content: ""; width: .55em; height: .55em; transform: rotate(-45deg);
-    border: solid currentColor; border-width: 1.8px 0 0 1.8px;
-  }
+  body[data-view="system"] h1 { font-size: clamp(14px, 2.4vw, 17px); font-weight: 570; }
+  body[data-view="system"] nav { display: none; }
   .action-grid {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(98px, 1fr));
@@ -99,7 +91,6 @@
     <button class="media-only" data-page="laptop-control-deck" type="button" disabled>← Audio</button>
     <button class="media-only" data-shortcut="laptop-deck-sound-settings" type="button" disabled>Sound settings</button>
     <button class="media-only" data-page="laptop-system-controls" type="button" disabled>Laptop Controls →</button>
-    <button class="system-only" data-page="laptop-media-system" type="button" disabled>Media &amp; Sound</button>
   </nav>
 </header>
 <main class="action-grid system-only" aria-label="Windows shortcuts">
