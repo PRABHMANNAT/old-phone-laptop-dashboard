@@ -16,6 +16,16 @@ The script adds **World Clock** as the first page and makes it the home page. Ru
 
 Open `clock.html` directly in a browser to preview the clocks.
 
+## Laptop stats page
+
+With PhoneBox running, apply the six-stat layout from PowerShell 7:
+
+```powershell
+pwsh -NoProfile -File .\Install-LaptopStats.ps1
+```
+
+The installer replaces the Desk layout with **Laptop**, showing CPU load, GPU load, memory used, GPU temperature, free space on C:, and network throughput. The display uses PhoneBox's existing live telemetry and keeps a short in-memory history for the activity bars. It needs no supplemental collector or network service.
+
 ## Codex usage page
 
 With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Laptop stats</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: clamp(11px, 3.5vh, 22px) Roboto, "Segoe UI", system-ui, sans-serif;
+    --base: #0b0d11;
+    --card: #141920;
+    --edge: #303743;
+    --text: #f1f4f8;
+    --muted: #b4becb;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--base); color: var(--text); }
+  h1, h2, p { margin: 0; }
+  .dashboard {
+    height: 100%; padding: clamp(12px, 4.2vmin, 30px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .78rem;
+    overflow: auto;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+  }
+  h1 { font-size: 1.83rem; font-weight: 540; letter-spacing: -.048em; line-height: 1.08; }
+  .status {
+    display: flex; align-items: center; gap: .38em;
+    border: 1px solid var(--edge); border-radius: 999px;
+    color: var(--muted); padding: .28em .58em; font-size: .8rem; white-space: nowrap;
+  }
+  .status::before {
+    content: ""; width: .52em; height: .52em; border-radius: 50%; background: currentColor;
+  }
+  .status[data-live="true"] { color: #a9e5ca; border-color: #3c594d; }
+  .tiles {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .7rem;
+  }
+  .tile {
+    --accent: #a7dec9;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .28rem;
+    padding: .68rem .82rem; min-width: 0; min-height: 0;
+    border-radius: .73rem; border: 1px solid var(--edge); background: var(--card);
+  }
+  .tile[data-metric="gpu"] { --accent: #a9c6ff; }
+  .tile[data-metric="ram"] { --accent: #bebcff; }
+  .tile[data-metric="temp"] { --accent: #f6ba8a; }
+  .tile[data-metric="disk"] { --accent: #a7dec9; }
+  .tile[data-metric="network"] { --accent: #90d2e4; }
+  .tile h2 { font-size: 1.05rem; font-weight: 550; line-height: 1.15; letter-spacing: -.015em; }
+  .reading {
+    display: flex; align-items: baseline; align-self: center; white-space: nowrap;
+    font-variant-numeric: tabular-nums; color: var(--accent);
+  }
+  .value { font-size: clamp(25px, 11.8vh, 92px); font-weight: 500; letter-spacing: -.055em; line-height: .98; }
+  .unit { margin-inline-start: .36em; font-size: 1.06rem; color: var(--muted); }
+  .caption {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--muted); font-size: .85rem; line-height: 1.24;
+  }
+  .meter { height: .38rem; margin: .22rem 0; border-radius: 999px; background: #29313d; overflow: hidden; }
+  .meter span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; }
+  .spark {
+    height: clamp(10px, 4.8vh, 46px); display: flex; align-items: end; justify-content: flex-end;
+    gap: .24rem; padding-bottom: .1rem; border-bottom: 1px solid #343d4a;
+  }
+  .spark i {
+    flex: 0 0 calc((100% - 13 * .24rem) / 14); min-height: 1px;
+    height: var(--amount); background: var(--accent); opacity: .43; border-radius: 2px 2px 0 0;
+  }
+  .spark i:last-child { opacity: 1; }
+  @media (max-aspect-ratio: 1/1) {
+    .dashboard { height: auto; min-height: 100%; grid-template-rows: auto auto; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(115px, auto); }
+    .value { font-size: clamp(25px, 8vw, 72px); }
+  }
+</style>
+</head>
+<body>
+<main class="dashboard" aria-labelledby="heading">
+  <header>
+    <h1 id="heading">Laptop stats</h1>
+    <p class="status" id="status" role="status">Waiting for laptop</p>
+  </header>
+  <div class="tiles">
+    <section class="tile" data-metric="cpu" aria-labelledby="cpu-title">
+      <h2 id="cpu-title">CPU load</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="spark" aria-hidden="true"></div>
+      <p class="caption"></p>
+    </section>
+    <section class="tile" data-metric="gpu" aria-labelledby="gpu-title">
+      <h2 id="gpu-title">GPU load</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="spark" aria-hidden="true"></div>
+      <p class="caption"></p>
+    </section>
+    <section class="tile" data-metric="ram" aria-labelledby="ram-title">
+      <h2 id="ram-title">Memory used</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="meter" aria-hidden="true"><span></span></div>
+      <p class="caption"></p>
+    </section>
+    <section class="tile" data-metric="temp" aria-labelledby="temp-title">
+      <h2 id="temp-title">GPU temperature</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="spark" aria-hidden="true"></div>
+      <p class="caption"></p>
+    </section>
+    <section class="tile" data-metric="disk" aria-labelledby="disk-title">
+      <h2 id="disk-title">Storage free · C:</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="meter" aria-hidden="true"><span></span></div>
+      <p class="caption"></p>
+    </section>
+    <section class="tile" data-metric="network" aria-labelledby="network-title">
+      <h2 id="network-title">Network download</h2>
+      <p class="reading"><span class="value">—</span><span class="unit"></span></p>
+      <div class="spark" aria-hidden="true"></div>
+      <p class="caption"></p>
+    </section>
+  </div>
+</main>
+<script>
+  (() => {
+    const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
+    const tiles = Object.fromEntries(Array.from(document.querySelectorAll("[data-metric]"), (section) => [
+      section.dataset.metric, {
+        value: section.querySelector(".value"),
+        unit: section.querySelector(".unit"),
+        caption: section.querySelector(".caption"),
+        spark: section.querySelector(".spark"),
+        meter: section.querySelector(".meter span"),
+        samples: [],
+      },
+    ]));
+    const status = document.getElementById("status");
+    let lastFrame, lastPaint = -Infinity, agentRun;
+
+    function show(tile, value, unit, caption) {
+      tile.value.textContent = Number.isFinite(value) ? number.format(value) : "—";
+      tile.unit.textContent = Number.isFinite(value) ? unit : "";
+      tile.caption.textContent = Number.isFinite(value) ? caption : "Unavailable";
+      tile.caption.title = tile.caption.textContent;
+    }
+
+    function spark(tile, amount, ceiling) {
+      if (!Number.isFinite(amount)) {
+        tile.samples.length = 0;
+        tile.spark.replaceChildren();
+        return;
+      }
+      tile.samples.push(amount);
+      if (tile.samples.length > 14) tile.samples.shift();
+      const max = ceiling ?? Math.max(1, ...tile.samples);
+      const bars = tile.samples.map((value) => {
+        const bar = document.createElement("i");
+        bar.style.setProperty("--amount", Math.min(100, Math.max(0, value / max * 100)) + "%");
+        return bar;
+      });
+      tile.spark.replaceChildren(...bars);
+    }
+
+    function meter(tile, amount, capacity) {
+      const width = Number.isFinite(amount) && capacity > 0 ? Math.max(0, Math.min(100, 100 * amount / capacity)) : 0;
+      tile.meter.style.width = width + "%";
+    }
+
+    function rate(bps) {
+      if (!Number.isFinite(bps)) return [null, ""];
+      const bits = bps * 8;
+      if (bits >= 1_000_000) return [bits / 1_000_000, "Mbps"];
+      if (bits >= 1_000) return [bits / 1_000, "kbps"];
+      return [Math.round(bits), "bps"];
+    }
+
+    function freshness() {
+      const live = lastFrame !== undefined && performance.now() - lastFrame < 12_000;
+      status.dataset.live = String(live);
+      status.textContent = live ? "Live" : lastFrame === undefined ? "Waiting for laptop" : "Last reading";
+    }
+
+    function read({ pc } = {}) {
+      if (!pc) return;
+      const now = performance.now();
+      lastFrame = now;
+      if (document.hidden || now - lastPaint < 3_000) return;
+      lastPaint = now;
+      if (agentRun !== pc.runId) {
+        Object.values(tiles).forEach((tile) => { tile.samples.length = 0; });
+        agentRun = pc.runId;
+      }
+
+      const gpu = pc.gpu ?? pc.gpus?.[0];
+      const disk = pc.disks?.find(({ name }) => name?.toUpperCase().startsWith("C:"));
+      const capacity = Number.isFinite(pc.ramTotalGb) && pc.ramTotalGb > 0 ? pc.ramTotalGb : null;
+      const memory = capacity && Number.isFinite(pc.ramUsedGb) ? Math.round(100 * pc.ramUsedGb / capacity) : null;
+      const free = Number.isFinite(disk?.totalGb) && Number.isFinite(disk?.usedGb) ? Math.max(0, disk.totalGb - disk.usedGb) : null;
+
+      show(tiles.cpu, Math.round(pc.cpu ?? NaN), "%", pc.cpuName ?? "");
+      spark(tiles.cpu, pc.cpu, 100);
+      show(tiles.gpu, Math.round(gpu?.util ?? NaN), "%", gpu?.name ?? "");
+      spark(tiles.gpu, gpu?.util, 100);
+      show(tiles.ram, memory, "%", capacity ? number.format(pc.ramUsedGb) + " of " + number.format(capacity) + " GB used" : "");
+      meter(tiles.ram, pc.ramUsedGb, capacity);
+      show(tiles.temp, Math.round(gpu?.temp ?? NaN), "°C", gpu?.name ?? "");
+      spark(tiles.temp, gpu?.temp, gpu?.tempMax > 0 ? gpu.tempMax : 100);
+      show(tiles.disk, free, "GB", disk ? number.format(disk.usedGb) + " of " + number.format(disk.totalGb) + " GB used" : "");
+      meter(tiles.disk, free, disk?.totalGb);
+
+      const [download, downUnit] = rate(pc.netDownBps);
+      const [upload, upUnit] = rate(pc.netUpBps);
+      show(tiles.network, download, downUnit,
+        upload === null ? "Upload unavailable" : "Upload " + number.format(upload) + " " + upUnit);
+      spark(tiles.network, pc.netDownBps);
+      freshness();
+    }
+
+    window.phonebox?.on("state", read);
+    setInterval(freshness, 4_000);
+  })();
+</script>
+</body>
+</html>
