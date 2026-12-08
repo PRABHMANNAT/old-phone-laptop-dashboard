@@ -29,61 +29,119 @@
   }
   button:focus-visible { outline: 2px solid #fafafa; outline-offset: 2px; }
   button:disabled { opacity: .55; }
-  [data-view="audio"] .media-only, [data-view="media"] .audio-only { display: none; }
-  #lock { min-width: 7.2em; background: #f3f3f3; color: #111; border-color: #f3f3f3; }
+  body:not([data-view="audio"]) .audio-only,
+  body:not([data-view="media"]) .media-only,
+  body:not([data-view="system"]) .system-only { display: none; }
+  body[data-view="system"] {
+    display: grid; grid-template-rows: clamp(45px, 16vh, 82px) minmax(0, 1fr);
+    gap: clamp(9px, 2.1vmin, 18px);
+  }
+  .actions {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(98px, 1fr));
+    gap: clamp(8px, 2.2vmin, 18px);
+    min-height: 0; padding: 2px; overflow: auto;
+  }
+  .actions button {
+    display: grid; grid-template-rows: minmax(1.6em, 1fr) auto minmax(2.55em, auto);
+    align-items: start; justify-items: start; gap: .4em; min-width: 0;
+    padding: clamp(11px, 3.5vmin, 25px);
+    background: #222426; border-color: #414345; border-radius: 14px;
+    text-align: start; white-space: normal;
+  }
+  .actions button:active { background: #313437; }
+  .actions strong { grid-row: 2; font-size: clamp(17px, 3.3vw, 24px); line-height: 1.08; letter-spacing: -.03em; font-weight: 620; }
+  .actions small { grid-row: 3; color: #bcc0c4; font-size: clamp(11px, 2vw, 14px); line-height: 1.28; }
+  .actions kbd {
+    grid-row: 1;
+    border: 1px solid #55585a; border-radius: 5px; padding: 3px 5px;
+    color: #e2e2e2; font: 530 clamp(10px, 1.55vw, 13px) Geist, Roboto, sans-serif;
+  }
+  #lock { background: #f3f3f3; color: #111; border-color: #f3f3f3; }
+  #lock small { color: #4c4e50; }
   #lock[data-confirm="true"] { background: #f4ce8b; border-color: #f4ce8b; }
+  @media (max-aspect-ratio: 1/1) {
+    .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(138px, 1fr); }
+  }
   @media (max-width: 355px) {
     header { gap: 6px; }
     nav { gap: 4px; }
     button { padding-inline: 6px; }
-    #lock { min-width: 6.5em; }
+    body[data-view="media"] h1 { font-size: 14px; }
   }
 </style>
 </head>
 <body data-view="audio">
 <header>
-  <h1><span class="audio-only">Audio Controls</span><span class="media-only">Media &amp; System</span></h1>
+  <h1><span class="audio-only">Audio Controls</span><span class="media-only">Media &amp; Sound</span><span class="system-only">Laptop Controls</span></h1>
   <nav aria-label="Laptop actions">
-    <button class="audio-only" id="open-media" type="button" disabled>Media &amp; System →</button>
-    <button class="media-only" id="open-audio" type="button" disabled>← Audio</button>
-    <button class="media-only" id="sound" type="button" disabled>Sound settings</button>
-    <button class="media-only" id="lock" type="button" disabled>Lock PC</button>
+    <button class="audio-only" data-page="laptop-media-system" type="button" disabled>Media &amp; Sound →</button>
+    <button class="media-only" data-page="laptop-control-deck" type="button" disabled>← Audio</button>
+    <button class="media-only" data-shortcut="laptop-deck-sound-settings" type="button" disabled>Sound settings</button>
+    <button class="media-only" data-page="laptop-system-controls" type="button" disabled>Laptop Controls →</button>
+    <button class="system-only" data-page="laptop-media-system" type="button" disabled>← Media &amp; Sound</button>
   </nav>
 </header>
+<main class="actions system-only" aria-label="Windows shortcuts">
+  <button data-shortcut="laptop-deck-desktop" type="button" disabled>
+    <strong>Show desktop</strong><small>Hide or restore open windows</small><kbd>Win + D</kbd>
+  </button>
+  <button data-shortcut="laptop-deck-explorer" type="button" disabled>
+    <strong>File Explorer</strong><small>Browse files and folders</small><kbd>Win + E</kbd>
+  </button>
+  <button data-shortcut="laptop-deck-task-manager" type="button" disabled>
+    <strong>Task Manager</strong><small>Processes and resource usage</small><kbd>Ctrl + Shift + Esc</kbd>
+  </button>
+  <button data-shortcut="laptop-deck-quick-settings" type="button" disabled>
+    <strong>Quick Settings</strong><small>Wi-Fi and Bluetooth controls</small><kbd>Win + A</kbd>
+  </button>
+  <button data-shortcut="laptop-deck-windows-settings" type="button" disabled>
+    <strong>Windows Settings</strong><small>System and device preferences</small><kbd>Win + I</kbd>
+  </button>
+  <button id="lock" type="button" disabled>
+    <strong id="lock-label">Lock PC</strong><small id="lock-detail">Resume with Windows sign-in</small>
+  </button>
+</main>
 <script>
   (() => {
     const bridge = window.phonebox;
     if (!bridge) return;
-    const audio = document.getElementById("open-audio");
-    const media = document.getElementById("open-media");
-    const sound = document.getElementById("sound");
     const lock = document.getElementById("lock");
+    const label = document.getElementById("lock-label");
+    const detail = document.getElementById("lock-detail");
     let timer = 0;
 
     function resetLock() {
       clearTimeout(timer);
       timer = 0;
-      lock.textContent = "Lock PC";
+      label.textContent = "Lock PC";
+      detail.textContent = "Resume with Windows sign-in";
       delete lock.dataset.confirm;
     }
 
-    audio.disabled = media.disabled = sound.disabled = lock.disabled = false;
-    media.addEventListener("click", () => bridge.goto("laptop-media-system"));
-    audio.addEventListener("click", () => {
-      resetLock();
-      bridge.goto("laptop-control-deck");
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        resetLock();
+        bridge.goto(button.dataset.page);
+      });
     });
-    sound.addEventListener("click", () => {
-      resetLock();
-      bridge.run("laptop-deck-sound-settings");
+    document.querySelectorAll("[data-shortcut]").forEach((button) => {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        resetLock();
+        bridge.run(button.dataset.shortcut);
+      });
     });
+    lock.disabled = false;
     lock.addEventListener("click", () => {
       if (timer) {
         resetLock();
         bridge.run("laptop-deck-lock");
         return;
       }
-      lock.textContent = "Confirm lock";
+      label.textContent = "Confirm lock";
+      detail.textContent = "Tap again to lock the laptop";
       lock.dataset.confirm = "true";
       timer = setTimeout(resetLock, 4500);
     });

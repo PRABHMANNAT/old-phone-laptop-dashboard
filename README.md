@@ -12,7 +12,8 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 | Laptop | CPU load, GPU load, memory use, and GPU temperature in a 2×2 grid. |
 | Storage & Network | C: free space and separate download and upload traces in two full-height panels. |
 | Audio Controls | Large microphone mute, speaker volume and mute, and audio output controls. |
-| Media & System | Media playback, per-app audio levels, Sound settings, and Lock PC. |
+| Media & Sound | Media playback, per-app audio levels, and Windows Sound settings. |
+| Laptop Controls | Show Desktop, File Explorer, Task Manager, Quick Settings, Windows Settings, and a two-tap Lock PC control. |
 | Usage | Remaining Codex allowance, reset countdown, a daily budget estimate, and published reset announcements and history. |
 | GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
 | Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
@@ -47,9 +48,9 @@ The clock installer makes World Clock the first page and the home screen. The la
 
 ## Control the laptop
 
-The Control Deck installer adds two adjacent pages after the laptop screens. On **Audio Controls**, **Microphone** toggles the default input and displays its mute state. **Volume** follows the default playback output. Switch to headphones or another device from **Audio output** when Windows lists it.
+The Control Deck installer adds three adjacent pages after the laptop screens. On **Audio Controls**, **Microphone** toggles the default input and displays its mute state. **Volume** follows the default playback output. Switch to headphones or another device from **Audio output** when Windows lists it.
 
-On **Media & System**, control the active player or adjust individual audio sessions in **App mixer**. Use **Sound settings** to open Windows audio settings. Tap **Lock PC**, then **Confirm lock**, to lock the laptop. The header buttons link the two pages. [PhoneBox Control Deck](https://github.com/ersinkoc/phonebox/blob/v0.10.20/docs/CONTROL-DECK.md)
+On **Media & Sound**, control the active player, adjust individual audio sessions in **App mixer**, or open Windows **Sound settings**. Use the header to switch to **Laptop Controls** for Windows shortcuts. Tap **Lock PC**, then **Confirm lock**, to lock the laptop. [PhoneBox Control Deck](https://github.com/ersinkoc/phonebox/blob/v0.10.20/docs/CONTROL-DECK.md)
 
 ## Approve Codex requests from the phone
 

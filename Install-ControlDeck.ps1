@@ -18,10 +18,15 @@ if (-not $version -or $null -eq $settings.pages -or $null -eq $settings.shortcut
 $shortcuts = @(
     @{ id = 'laptop-deck-lock'; label = 'Lock PC'; cmd = 'builtin:lock' }
     @{ id = 'laptop-deck-sound-settings'; label = 'Sound settings'; cmd = 'ms-settings:sound' }
+    @{ id = 'laptop-deck-desktop'; label = 'Show desktop'; cmd = 'builtin:keys'; args = 'win+d' }
+    @{ id = 'laptop-deck-explorer'; label = 'File Explorer'; cmd = 'builtin:keys'; args = 'win+e' }
+    @{ id = 'laptop-deck-task-manager'; label = 'Task Manager'; cmd = 'taskmgr.exe' }
+    @{ id = 'laptop-deck-quick-settings'; label = 'Quick Settings'; cmd = 'builtin:keys'; args = 'win+a' }
+    @{ id = 'laptop-deck-windows-settings'; label = 'Windows Settings'; cmd = 'builtin:keys'; args = 'win+i' }
 )
 foreach ($shortcut in $shortcuts) {
     $existing = $settings.shortcuts | Where-Object id -eq $shortcut.id
-    if ($existing -and ($existing.cmd -ne $shortcut.cmd -or $existing.toggle -or $existing.value -or $existing.args)) {
+    if ($existing -and ($existing.cmd -ne $shortcut.cmd -or [string]$existing.args -ne [string]$shortcut.args -or $existing.toggle -or $existing.value -or $existing.cwd)) {
         throw "Shortcut '$($shortcut.id)' is already in use."
     }
     if (-not $existing) { $settings.shortcuts += $shortcut }
@@ -69,10 +74,16 @@ $mediaWidgets = @(
     @{ id = 'laptop-deck-mixer'; type = 'audio-mixer'; x = 7; y = 1; w = 5; h = 5
        options = @{ title = 'App mixer'; layout = 'vertical' }; appearance = $mixerCard }
 )
+$systemHtml = $html.Replace('<body data-view="audio">', '<body data-view="system">')
+$systemWidgets = @(
+    @{ id = 'laptop-system-panel'; type = 'html'; x = 0; y = 0; w = 12; h = 6
+       options = @{ html = $systemHtml; transparent = $true }; appearance = $headerAppearance }
+)
 
 $layouts = @(
     @{ Id = 'laptop-control-deck'; Title = 'Audio Controls'; Widgets = $audioWidgets }
-    @{ Id = 'laptop-media-system'; Title = 'Media & System'; Widgets = $mediaWidgets }
+    @{ Id = 'laptop-media-system'; Title = 'Media & Sound'; Widgets = $mediaWidgets }
+    @{ Id = 'laptop-system-controls'; Title = 'Laptop Controls'; Widgets = $systemWidgets }
 )
 $pages = [Collections.Generic.List[object]]::new([object[]]$settings.pages)
 $anchor = $settings.pages | Where-Object id -eq 'laptop-storage'
@@ -101,4 +112,4 @@ $request = @{
     ContentType = 'application/json; charset=utf-8'; Body = $body; TimeoutSec = 20
 }
 Invoke-RestMethod @request | Out-Null
-Write-Output 'Installed Audio Controls and Media & System.'
+Write-Output 'Installed Audio Controls, Media & Sound, and Laptop Controls.'
