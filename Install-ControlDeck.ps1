@@ -7,6 +7,10 @@ $endpoint = 'http://127.0.0.1:8765/api/settings'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'control-deck-header.html') -Raw -Encoding UTF8
 $font = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2'))
 $html = $html.Replace('assets/geist-latin.woff2', 'data:font/woff2;base64,' + [Convert]::ToBase64String($font))
+$icons = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/windows-controls-icons.png'))
+$dashboardDirectory = Join-Path $env:LOCALAPPDATA 'PhoneBox/dashboard'
+$closeScript = Join-Path $dashboardDirectory 'Close-LaptopApps.ps1'
+$windowsPowerShell = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
 
 $snapshot = Invoke-WebRequest -Uri $endpoint -TimeoutSec 10
 $settings = $snapshot.Content | ConvertFrom-Json
@@ -23,6 +27,13 @@ $shortcuts = @(
     @{ id = 'laptop-deck-task-manager'; label = 'Task Manager'; cmd = 'taskmgr.exe' }
     @{ id = 'laptop-deck-quick-settings'; label = 'Quick Settings'; cmd = 'builtin:keys'; args = 'win+a' }
     @{ id = 'laptop-deck-windows-settings'; label = 'Windows Settings'; cmd = 'builtin:keys'; args = 'win+i' }
+    @{ id = 'laptop-deck-display-reset'; label = 'Reset Display'; cmd = 'builtin:keys'; args = 'win+ctrl+shift+b' }
+    @{ id = 'laptop-deck-screenshot'; label = 'Screenshot'; cmd = 'builtin:keys'; args = 'win+printscreen' }
+    @{ id = 'laptop-deck-snip'; label = 'Snip Area'; cmd = 'builtin:keys'; args = 'win+shift+s' }
+    @{ id = 'laptop-deck-display-mode'; label = 'Display Mode'; cmd = 'builtin:keys'; args = 'win+p' }
+    @{ id = 'laptop-deck-windows-notifications'; label = 'Notifications'; cmd = 'builtin:keys'; args = 'win+n' }
+    @{ id = 'laptop-deck-close-apps'; label = 'Close Apps'; cmd = $windowsPowerShell
+       args = "-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -File `"$closeScript`"" }
 )
 foreach ($shortcut in $shortcuts) {
     $existing = $settings.shortcuts | Where-Object id -eq $shortcut.id
@@ -75,6 +86,7 @@ $mediaWidgets = @(
        options = @{ title = 'App mixer'; layout = 'vertical' }; appearance = $mixerCard }
 )
 $systemHtml = $html.Replace('<body data-view="audio">', '<body data-view="system">')
+$systemHtml = $systemHtml.Replace('assets/windows-controls-icons.png', 'data:image/png;base64,' + [Convert]::ToBase64String($icons))
 $systemWidgets = @(
     @{ id = 'laptop-system-panel'; type = 'html'; x = 0; y = 0; w = 12; h = 6
        options = @{ html = $systemHtml; transparent = $true }; appearance = $headerAppearance }
@@ -111,5 +123,7 @@ $request = @{
     Uri = $endpoint; Method = 'Put'; Headers = @{ 'X-Config-Version' = $version }
     ContentType = 'application/json; charset=utf-8'; Body = $body; TimeoutSec = 20
 }
+[IO.Directory]::CreateDirectory($dashboardDirectory) | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Close-LaptopApps.ps1') -Destination $closeScript -Force
 Invoke-RestMethod @request | Out-Null
 Write-Output 'Installed Audio Controls, Media & Sound, and Laptop Controls.'

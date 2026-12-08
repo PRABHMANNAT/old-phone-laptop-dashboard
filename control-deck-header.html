@@ -33,35 +33,47 @@
   body:not([data-view="media"]) .media-only,
   body:not([data-view="system"]) .system-only { display: none; }
   body[data-view="system"] {
-    display: grid; grid-template-rows: clamp(45px, 16vh, 82px) minmax(0, 1fr);
-    gap: clamp(9px, 2.1vmin, 18px);
+    display: grid; grid-template-rows: clamp(48px, 15vh, 75px) minmax(0, 1fr);
+    gap: clamp(9px, 2.3vmin, 18px);
+    padding: 0 clamp(11px, 2.5vw, 28px) clamp(9px, 2.5vh, 16px);
+    border-radius: 14px; background: #090909;
   }
-  .actions {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  body[data-view="system"] header { padding-inline: 0; }
+  .action-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(98px, 1fr));
-    gap: clamp(8px, 2.2vmin, 18px);
     min-height: 0; padding: 2px; overflow: auto;
+    gap: clamp(6px, 1.7vmin, 13px);
   }
-  .actions button {
-    display: grid; grid-template-rows: minmax(1.6em, 1fr) auto minmax(2.55em, auto);
-    align-items: start; justify-items: start; gap: .4em; min-width: 0;
-    padding: clamp(11px, 3.5vmin, 25px);
-    background: #222426; border-color: #414345; border-radius: 14px;
-    text-align: start; white-space: normal;
+  .action-grid > button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .6em; min-width: 0; padding: 4px;
+    background: transparent; border-color: transparent; border-radius: 15px;
+    text-align: center; white-space: normal;
   }
-  .actions button:active { background: #313437; }
-  .actions strong { grid-row: 2; font-size: clamp(17px, 3.3vw, 24px); line-height: 1.08; letter-spacing: -.03em; font-weight: 620; }
-  .actions small { grid-row: 3; color: #bcc0c4; font-size: clamp(11px, 2vw, 14px); line-height: 1.28; }
-  .actions kbd {
-    grid-row: 1;
-    border: 1px solid #55585a; border-radius: 5px; padding: 3px 5px;
-    color: #e2e2e2; font: 530 clamp(10px, 1.55vw, 13px) Geist, Roboto, sans-serif;
+  .action-grid strong { min-height: 2.2em; font-size: clamp(12px, 2.45vw, 17px); line-height: 1.1; letter-spacing: -.018em; font-weight: 590; }
+  .action-grid small { color: #c5c5c5; font-size: clamp(10px, 1.6vw, 12px); line-height: 1.18; }
+  .action-face {
+    display: grid; place-items: center; flex: none; width: min(100%, clamp(47px, 18.5vmin, 75px)); aspect-ratio: 1;
+    border: 1px solid var(--icon-edge, #3a3a3d); border-radius: 23%;
+    background: var(--icon-surface, #222225);
   }
-  #lock { background: #f3f3f3; color: #111; border-color: #f3f3f3; }
-  #lock small { color: #4c4e50; }
-  #lock[data-confirm="true"] { background: #f4ce8b; border-color: #f4ce8b; }
+  .control-icon {
+    width: 69%; aspect-ratio: 1;
+    background: url("assets/windows-controls-icons.png") var(--x, 0%) var(--y, 0%) / 400% 300% no-repeat;
+  }
+  [data-tone="blue"] { --icon-surface: #202e42; --icon-edge: #3b4e6a; }
+  [data-tone="green"] { --icon-surface: #20342f; --icon-edge: #36584d; }
+  [data-tone="violet"] { --icon-surface: #30293d; --icon-edge: #504361; }
+  .action-grid > button:active { background: #171717; }
+  .action-grid > button[data-armed="true"] { border-color: #4a4a4a; background: #181818; }
+  .action-grid > button[data-armed="true"] .action-face { width: min(100%, clamp(37px, 15vmin, 60px)); background: #f5f5f5; border-color: #f5f5f5; }
+  .action-grid > button[data-armed="true"] strong { min-height: 0; }
+  .action-grid > button[data-armed="true"] .control-icon { filter: invert(1); }
   @media (max-aspect-ratio: 1/1) {
-    .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(138px, 1fr); }
+    body[data-view="system"] { grid-template-rows: auto minmax(0, 1fr); }
+    body[data-view="system"] header { flex-wrap: wrap; padding-block: 8px; }
+    .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(112px, auto); }
   }
   @media (max-width: 355px) {
     header { gap: 6px; }
@@ -82,74 +94,104 @@
     <button class="system-only" data-page="laptop-media-system" type="button" disabled>← Media &amp; Sound</button>
   </nav>
 </header>
-<main class="actions system-only" aria-label="Windows shortcuts">
-  <button data-shortcut="laptop-deck-desktop" type="button" disabled>
-    <strong>Show desktop</strong><small>Hide or restore open windows</small><kbd>Win + D</kbd>
-  </button>
-  <button data-shortcut="laptop-deck-explorer" type="button" disabled>
-    <strong>File Explorer</strong><small>Browse files and folders</small><kbd>Win + E</kbd>
-  </button>
-  <button data-shortcut="laptop-deck-task-manager" type="button" disabled>
-    <strong>Task Manager</strong><small>Processes and resource usage</small><kbd>Ctrl + Shift + Esc</kbd>
-  </button>
-  <button data-shortcut="laptop-deck-quick-settings" type="button" disabled>
-    <strong>Quick Settings</strong><small>Wi-Fi and Bluetooth controls</small><kbd>Win + A</kbd>
-  </button>
-  <button data-shortcut="laptop-deck-windows-settings" type="button" disabled>
-    <strong>Windows Settings</strong><small>System and device preferences</small><kbd>Win + I</kbd>
-  </button>
-  <button id="lock" type="button" disabled>
-    <strong id="lock-label">Lock PC</strong><small id="lock-detail">Resume with Windows sign-in</small>
-  </button>
+<main class="action-grid system-only" aria-label="Windows shortcuts">
+    <button data-shortcut="laptop-deck-desktop" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon"></span></span>
+      <strong>Show Desktop</strong>
+    </button>
+    <button data-shortcut="laptop-deck-explorer" data-tone="blue" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%"></span></span>
+      <strong>File Explorer</strong>
+    </button>
+    <button data-shortcut="laptop-deck-task-manager" data-tone="violet" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%"></span></span>
+      <strong>Task Manager</strong>
+    </button>
+    <button data-shortcut="laptop-deck-quick-settings" data-tone="green" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:100%"></span></span>
+      <strong>Quick Settings</strong>
+    </button>
+    <button data-shortcut="laptop-deck-windows-settings" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--y:50%"></span></span>
+      <strong>Windows Settings</strong>
+    </button>
+    <button data-shortcut="laptop-deck-lock" data-confirm="Confirm lock" data-detail="Sign in to resume" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%;--y:50%"></span></span>
+      <strong>Lock PC</strong><small hidden></small>
+    </button>
+    <button data-shortcut="laptop-deck-display-reset" data-confirm="Confirm reset" data-detail="Screen may flicker" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%;--y:50%"></span></span>
+      <strong>Reset Display</strong><small hidden></small>
+    </button>
+    <button data-shortcut="laptop-deck-screenshot" data-tone="blue" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:100%;--y:50%"></span></span>
+      <strong>Screenshot</strong>
+    </button>
+    <button data-shortcut="laptop-deck-snip" data-tone="blue" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--y:100%"></span></span>
+      <strong>Snip Area</strong>
+    </button>
+    <button data-shortcut="laptop-deck-display-mode" data-tone="green" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:33.333%;--y:100%"></span></span>
+      <strong>Display Mode</strong>
+    </button>
+    <button data-shortcut="laptop-deck-windows-notifications" data-tone="violet" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:66.667%;--y:100%"></span></span>
+      <strong>Notifications</strong>
+    </button>
+    <button data-shortcut="laptop-deck-close-apps" data-confirm="Confirm close" data-detail="Save work first" type="button" disabled>
+      <span class="action-face" aria-hidden="true"><span class="control-icon" style="--x:100%;--y:100%"></span></span>
+      <strong>Close Apps</strong><small hidden></small>
+    </button>
 </main>
 <script>
   (() => {
     const bridge = window.phonebox;
     if (!bridge) return;
-    const lock = document.getElementById("lock");
-    const label = document.getElementById("lock-label");
-    const detail = document.getElementById("lock-detail");
-    let timer = 0;
+    let pending = null;
 
-    function resetLock() {
-      clearTimeout(timer);
-      timer = 0;
-      label.textContent = "Lock PC";
-      detail.textContent = "Resume with Windows sign-in";
-      delete lock.dataset.confirm;
+    function clearConfirmation() {
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pending.label.textContent = pending.originalLabel;
+      pending.detail.hidden = true;
+      delete pending.button.dataset.armed;
+      pending = null;
     }
 
     document.querySelectorAll("[data-page]").forEach((button) => {
       button.disabled = false;
       button.addEventListener("click", () => {
-        resetLock();
+        clearConfirmation();
         bridge.goto(button.dataset.page);
       });
     });
     document.querySelectorAll("[data-shortcut]").forEach((button) => {
       button.disabled = false;
       button.addEventListener("click", () => {
-        resetLock();
-        bridge.run(button.dataset.shortcut);
+        const confirmed = pending?.button === button;
+        if (confirmed && performance.now() < pending.confirmAfter) return;
+        clearConfirmation();
+        if (!button.dataset.confirm || confirmed) {
+          bridge.run(button.dataset.shortcut);
+          return;
+        }
+        const label = button.querySelector("strong");
+        const detail = button.querySelector("small");
+        pending = { button, label, detail, originalLabel: label.textContent,
+          confirmAfter: performance.now() + 350,
+          timer: setTimeout(clearConfirmation, 6000) };
+        label.textContent = button.dataset.confirm;
+        detail.textContent = button.dataset.detail;
+        detail.hidden = false;
+        button.dataset.armed = "true";
       });
     });
-    lock.disabled = false;
-    lock.addEventListener("click", () => {
-      if (timer) {
-        resetLock();
-        bridge.run("laptop-deck-lock");
-        return;
-      }
-      label.textContent = "Confirm lock";
-      detail.textContent = "Tap again to lock the laptop";
-      lock.dataset.confirm = "true";
-      timer = setTimeout(resetLock, 4500);
-    });
     addEventListener("keydown", (event) => {
-      if (event.key === "Escape") resetLock();
+      if (event.key === "Escape") clearConfirmation();
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) resetLock();
+      if (document.hidden) clearConfirmation();
     });
   })();
 </script>
