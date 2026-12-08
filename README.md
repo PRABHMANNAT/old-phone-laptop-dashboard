@@ -16,6 +16,20 @@ The script adds **World Clock** as the first page and makes it the home page. Ru
 
 Open `clock.html` directly in a browser to preview the clocks.
 
+## Codex usage page
+
+With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
+
+```powershell
+pwsh -NoProfile -File .\Install-CodexUsage.ps1
+```
+
+The Usage page displays remaining allowance and its reset time from PhoneBox. Its daily budget shows how much allowance you can use per day if you spread it evenly until the next reset. The collector saves quota snapshots locally for two days and compares samples within the current reset window. Recent usage appears once enough samples have been collected.
+
+Windows Task Scheduler reads the public NextReset feed at sign-in and every 15 minutes. The right panel displays active announcements or rollouts and up to ten recent confirmations. Each record preserves the original source, timestamp, verification status, scope and revision. The source's publication time can differ from when the reset reaches an account. Personal quota samples stay on the laptop and its PhoneBox panel.
+
+The tracker is based on the [NextReset Codex Public Reset Dataset](https://nextreset.org/developers/#dataset-codex). Global resets apply to the accounts and limits in each announcement. A forthcoming reset appears only when the feed has a verified active notice. If the feed becomes stale, the panel shows its last successful source timestamp. [OpenAI’s reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
+
 ## Photo credits
 
 - Golden Temple by Raavimohantydelhi. [Original photograph](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

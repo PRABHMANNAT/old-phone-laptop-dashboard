@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Codex usage</title>
+<style>
+  :root { color-scheme: dark; font: 14px Roboto, "Segoe UI", system-ui, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #101112; color: #f3f3f1; }
+  [hidden] { display: none !important; }
+  .dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid #353736;
+    border-radius: clamp(10px, 3vmin, 24px);
+    font-size: clamp(10px, 2.8vh, 20px);
+  }
+  .panel {
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(11px, 4.5vmin, 34px);
+    display: grid;
+  }
+  .account { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .public {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    row-gap: .65em;
+    border-inline-start: 1px solid #353736;
+    background: #191b1b;
+  }
+  header, .details, .history-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75em;
+    min-width: 0;
+  }
+  h2, p { margin: 0; }
+  h2 { font-size: 1.32em; font-weight: 550; letter-spacing: -.025em; }
+  .muted, .detail-label { color: #b3b8b6; }
+  select {
+    color: #c6cbc8;
+    background: transparent;
+    font: inherit;
+    border: 1px solid #464b48;
+    border-radius: .45em;
+    padding: .29em .56em;
+  }
+  select { max-width: 45%; }
+  select option { background: #191b1b; }
+  .ring-wrap { display: grid; place-items: center; min-height: 0; }
+  .ring {
+    --sweep: 0deg;
+    --arc: #e5f1e9;
+    display: grid;
+    place-items: center;
+    inline-size: min(46vh, 24vw);
+    max-block-size: calc(100% - .45em);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(from calc(360deg - var(--sweep)),
+        var(--arc) 0deg var(--sweep), #363a38 var(--sweep) 360deg);
+    font-variant-numeric: tabular-nums;
+  }
+  .ring-inner {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    width: 91%;
+    height: 91%;
+    background: #101112;
+    border-radius: 50%;
+  }
+  .remaining { font-size: clamp(21px, 9vh, 72px); line-height: .99; letter-spacing: -.07em; }
+  .ring-label { color: #c5cac7; margin-top: .34em; font-size: .86em; }
+  .details { border-top: 1px solid #343735; padding-top: .6em; align-items: start; }
+  .details > div { min-width: 0; }
+  .details > div:nth-child(2) { text-align: center; }
+  .details > div:last-child { text-align: right; }
+  .detail-label { font-size: .82em; display: block; }
+  .detail-value { display: block; margin-top: .24em; color: #f3f3f1; font-size: 1.05em; }
+  .detail-date { display: block; margin-top: .16em; font-size: .77em; color: #aeb3b0; }
+  .reset-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .66em;
+  }
+  .reset-card {
+    min-width: 0; padding: .68em .8em; border: 1px solid #363e39;
+    border-radius: .65em; background: #222624;
+  }
+  .reset-card > strong {
+    display: block; margin-block: .24em .12em; font-size: 1.28em; font-weight: 550;
+    line-height: 1.15; letter-spacing: -.035em;
+  }
+  .reset-card .muted { display: block; font-size: .8em; }
+  .reset-card[data-active="true"] { border-color: #647e6e; }
+  .reset-card[data-active="true"] strong { color: #dbeee1; }
+  .history {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .history-top { min-height: 1.55em; padding-bottom: .23em; }
+  .history-top h3 { margin: 0; font-size: .94em; font-weight: 550; }
+  .reset-list, .evidence { margin: 0; padding: 0; overflow: auto; }
+  .reset-list { list-style: none; }
+  .reset-row {
+    width: 100%; padding: .4em .12em; border: 0; border-top: 1px solid #393e3a;
+    background: transparent; color: #e4e7e5; font: inherit; text-align: start;
+    display: flex; justify-content: space-between; gap: .4em; cursor: pointer;
+  }
+  .reset-row .muted { font-size: .83em; align-self: center; white-space: nowrap; }
+  .text-button {
+    border: 0; background: transparent; color: #c9e0d0; font: inherit; font-size: .82em;
+    padding: .1em .18em; cursor: pointer;
+  }
+  .evidence { font-size: .86em; line-height: 1.43; border-top: 1px solid #393e3a; padding-top: .4em; }
+  .evidence a { color: #daebde; overflow-wrap: anywhere; }
+  .source-label { color: #bac1bc; font-size: .77em; }
+  :focus-visible { outline: 1px solid white; outline-offset: 2px; }
+  @media (max-aspect-ratio: 1/1) {
+    body { overflow: auto; }
+    .dashboard { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(220px, 1fr)); min-height: 100%; height: auto; }
+    .public { border-inline-start: 0; border-block-start: 1px solid #353736; }
+    .ring { inline-size: min(28vh, 42vw); }
+    .remaining { font-size: min(11vw, 8vh); }
+  }
+</style>
+</head>
+<body>
+<main class="dashboard" aria-label="Codex usage">
+  <section class="panel account" aria-labelledby="account-heading">
+    <header>
+      <h2 id="account-heading">Codex allowance</h2>
+      <select id="window" aria-label="Allowance window" hidden></select>
+      <span class="muted" id="plan"></span>
+    </header>
+    <div class="ring-wrap">
+      <div class="ring" role="img" id="ring" aria-label="Allowance unavailable">
+        <div class="ring-inner"><strong class="remaining" id="remaining">—</strong><span class="ring-label" id="window-label">Remaining</span></div>
+      </div>
+    </div>
+    <div class="details">
+      <div><span class="detail-label">Next reset</span><strong class="detail-value" id="reset">—</strong><span class="detail-date" id="reset-date"></span></div>
+      <div><span class="detail-label">Daily budget</span><strong class="detail-value" id="budget">—</strong><span class="detail-date" id="budget-note"></span></div>
+      <div><span class="detail-label">Recent usage</span><strong class="detail-value" id="recent">—</strong><span class="detail-date" id="recent-date"></span></div>
+    </div>
+  </section>
+  <section class="panel public" aria-labelledby="public-heading">
+    <header><h2 id="public-heading">Global Codex resets</h2></header>
+    <div class="reset-overview">
+      <div class="reset-card" id="upcoming-card">
+        <span class="detail-label">Upcoming reset</span>
+        <strong id="upcoming">Checking notices</strong>
+        <span class="muted" id="upcoming-note"></span>
+        <button class="text-button" id="upcoming-source" type="button" hidden>View announcement</button>
+      </div>
+      <div class="reset-card" id="confirmed-card">
+        <span class="detail-label">Last confirmed</span>
+        <strong id="confirmed">—</strong>
+        <span class="muted" id="confirmed-note"></span>
+      </div>
+    </div>
+    <div class="history">
+      <div class="history-top"><h3 id="history-title">Confirmation history</h3>
+        <button class="text-button" id="history-back" type="button" hidden>Back to history</button>
+      </div>
+      <ol class="reset-list" id="reset-list"></ol>
+      <div class="evidence" id="evidence" hidden>
+        <p id="evidence-time"></p><p id="evidence-scope"></p>
+        <a id="evidence-source" target="_blank" rel="noopener noreferrer">Original notice</a>
+      </div>
+    </div>
+    <p class="source-label" id="source-label">NextReset public dataset</p>
+  </section>
+</main>
+<script>
+  (() => {
+    const byId = (id) => document.getElementById(id);
+    const put = (id, value) => { byId(id).textContent = value; };
+    const minute = 60_000;
+    const day = 1_440 * minute;
+    const resetDate = new Intl.DateTimeFormat("en", { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const calendarDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
+    const localTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
+    const evidenceDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+    const windows = byId("window");
+    let codex, limits = [], tracker, lastFetch;
+
+    function duration(ms) {
+      const minutes = Math.max(1, Math.ceil(ms / minute));
+      const hours = Math.floor(minutes / 60);
+      if (hours >= 24) return Math.floor(hours / 24) + "d " + (hours % 24) + "h";
+      return (hours ? hours + "h " : "") + (minutes % 60) + "m";
+    }
+
+    function account() {
+      const limit = limits[Number(windows.value) || 0];
+      const now = Date.now();
+      const hasLimit = Boolean(limit) && (!limit.resetsAt || limit.resetsAt > now);
+      const left = hasLimit ? 100 - Math.max(0, Math.min(100, limit.percent)) : null;
+      const percentLeft = left === null ? "—" : Number(left.toFixed(1)) + "%";
+      put("remaining", percentLeft);
+      put("window-label", limit ? limit.label + " remaining" : "Allowance unavailable");
+      byId("ring").setAttribute("aria-label", left === null ? "Allowance unavailable" : percentLeft + " " + limit.label + " allowance remaining");
+      byId("ring").style.setProperty("--sweep", (left ?? 0) * 3.6 + "deg");
+      const toReset = (limit?.resetsAt ?? now) - now;
+      put("reset", limit?.resetsAt ? (toReset > 0 ? duration(toReset) : "Awaiting update") : "—");
+      put("reset-date", limit?.resetsAt ? resetDate.format(limit.resetsAt) : "");
+      const budget = left === null || toReset <= 0 ? null : left / Math.max(1, toReset / day);
+      put("budget", budget === null ? "—" : Number(budget.toFixed(1)) + "%");
+      put("budget-note", budget === null ? "" : (toReset < day ? "Until reset" : "Per 24 hours"));
+
+      const sameWindow = (entry) => entry.label === limit.label && entry.windowSec === limit.windowSec &&
+        Math.abs(entry.resetsAt - limit.resetsAt) < minute;
+      const earlier = hasLimit && tracker?.history?.find((sample) => sample.plan === codex.plan &&
+        sample.at >= now - day && sample.at <= codex.updatedAt - 10 * minute &&
+        sample.windows.some(sameWindow));
+      const earlierLimit = earlier?.windows?.find(sameWindow);
+      const delta = earlierLimit ? limit.percent - earlierLimit.percent : null;
+      put("recent", delta === null ? "—" : (delta > 0 ? "+" : "") + Number(delta.toFixed(1)) + " pts");
+      put("recent-date", earlier ? "Over " + duration(codex.updatedAt - earlier.at) : (hasLimit ? "Collecting history" : ""));
+    }
+
+    function showQuota(data) {
+      codex = data?.providers?.find(({ id }) => id === "codex");
+      const selected = limits[Number(windows.value) || 0]?.label;
+      limits = (codex?.error ? [] : codex?.limits ?? []).filter(({ percent }) => Number.isFinite(percent))
+        .sort((a, b) => (b.windowSec ?? 0) - (a.windowSec ?? 0));
+      windows.replaceChildren(...limits.map(({ label }, i) => new Option(label, i)));
+      windows.value = Math.max(0, limits.findIndex(({ label }) => label === selected));
+      windows.hidden = limits.length < 2;
+      put("plan", windows.hidden ? codex?.plan ?? "" : "");
+      account();
+    }
+
+    function showEvidence(record) {
+      const opened = Boolean(record);
+      byId("reset-list").hidden = opened;
+      byId("evidence").hidden = !opened;
+      byId("history-back").hidden = !opened;
+      put("history-title", opened ? "Source details" : "Confirmation history");
+      if (!record) return;
+      const time = record.confirmedAt ?? record.announcementAt;
+      put("evidence-time", evidenceDate.format(time) + " UTC · Primary evidence · Rev " + record.revision);
+      put("evidence-scope", record.plans.length ? record.plans.join(", ") : "Eligible plans unspecified");
+      byId("evidence-source").href = record.sourceUrl;
+      put("evidence-source", record.sourceUrl);
+    }
+
+    function history() {
+      const feed = tracker?.globalResets;
+      lastFetch = feed?.fetchedAt;
+      const rows = (feed?.latest ?? []).map((record) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        const label = document.createElement("time");
+        const scope = document.createElement("span");
+        button.type = "button";
+        button.className = "reset-row";
+        label.dateTime = new Date(record.confirmedAt).toISOString();
+        label.textContent = calendarDate.format(record.confirmedAt) + " · " + localTime.format(record.confirmedAt);
+        scope.className = "muted";
+        scope.textContent = "Confirmed";
+        button.append(label, scope);
+        button.setAttribute("aria-label", "View evidence for " + label.textContent);
+        button.addEventListener("click", () => showEvidence(record));
+        item.append(button);
+        return item;
+      });
+      byId("reset-list").replaceChildren(...rows);
+      showEvidence();
+    }
+
+    function publicStatus() {
+      const now = Date.now();
+      const feed = tracker?.globalResets;
+      const latest = feed?.latest?.[0];
+      const pending = feed?.upcoming;
+      const stale = !!feed && now - Math.min(feed.fetchedAt, feed.dataAsOf) > 2 * 60 * minute;
+      const date = pending?.expectedAt;
+      const hasWindow = !!(date || pending?.targetDay || pending?.targetWindow);
+
+      byId("upcoming-card").dataset.active = String(Boolean(pending));
+      byId("upcoming-source").hidden = !pending;
+      put("upcoming", !feed ? "Feed unavailable" : pending ? (pending.rollingOut ? "Rolling out" :
+        date && date <= now ? "Awaiting confirmation" : "Announced") : stale ? "No cached announcement" : "No active announcement");
+      let timing = stale ? "Schedule feed delayed" : "No fixed schedule";
+      if (pending && !stale) timing = hasWindow ? (date ? (date > now ? "In " + duration(date - now) + " · " :
+        "Announced for ") + calendarDate.format(date) + ", " + localTime.format(date) :
+        pending.targetWindow ?? pending.targetDay) : "Timing unconfirmed";
+      put("upcoming-note", feed ? timing : "");
+      put("confirmed", latest ? calendarDate.format(latest.confirmedAt) : "—");
+      put("confirmed-note", latest ? localTime.format(latest.confirmedAt) + " · " +
+        duration(now - latest.confirmedAt) + " ago" : "");
+      put("source-label", feed ? "NextReset · Data as of " + calendarDate.format(feed.dataAsOf) +
+        ", " + localTime.format(feed.dataAsOf) + (stale ? " · Cached" : "") : "NextReset public dataset");
+    }
+
+    windows.addEventListener("change", account);
+    byId("upcoming-source").addEventListener("click", () => showEvidence(tracker?.globalResets?.upcoming));
+    byId("history-back").addEventListener("click", () => showEvidence());
+    window.phonebox?.on("quotas", showQuota);
+    window.phonebox?.on("push", (items) => {
+      tracker = items?.["codex-usage-tracker"]?.data;
+      if (lastFetch !== tracker?.globalResets?.fetchedAt) history();
+      account();
+      publicStatus();
+    });
+    setInterval(() => { if (!document.hidden) { account(); publicStatus(); } }, minute);
+  })();
+</script>
+</body>
+</html>
