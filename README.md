@@ -30,6 +30,18 @@ Windows Task Scheduler reads the public NextReset feed at sign-in and every 15 m
 
 The tracker is based on the [NextReset Codex Public Reset Dataset](https://nextreset.org/developers/#dataset-codex). Global resets apply to the accounts and limits in each announcement. A forthcoming reset appears only when the feed has a verified active notice. If the feed becomes stale, the panel shows its last successful source timestamp. [OpenAI’s reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
 
+## GitHub activity page
+
+With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
+
+```powershell
+pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
+```
+
+The new **GitHub** page shows a tappable heatmap of the past year's profile contributions and a seven-day chart of public commits by author date in UTC. GitHub counts several kinds of work in the profile calendar. The commit chart and latest commit card use GitHub's public search index for default branches. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
+
+The collector refreshes at Windows sign-in and hourly. It uses GitHub's public endpoints without an account token and keeps the most recent successful data in PhoneBox.
+
 ## Photo credits
 
 - Golden Temple by Raavimohantydelhi. [Original photograph](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

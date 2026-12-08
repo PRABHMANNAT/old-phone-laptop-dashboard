@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GitHub activity</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: clamp(10px, 3.05vh, 20px) Roboto, "Segoe UI", system-ui, sans-serif;
+    --line: #323b37;
+    --muted: #acb7b0;
+    --paper: #f1f5f2;
+    --mint: #c7ebd6;
+    --l0: #222a26;
+    --l1: #28483c;
+    --l2: #38775c;
+    --l3: #60a981;
+    --l4: #b0e1c3;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { color: var(--paper); background: #111614; }
+  h1, h2, p { margin: 0; }
+  button { color: inherit; font: inherit; }
+  .shell {
+    height: 100%; padding: clamp(10px, 4.1vmin, 28px);
+    overflow: auto; border: 1px solid var(--line); border-radius: clamp(10px, 3vmin, 25px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .78rem;
+  }
+  header, .calendar-heading, .calendar-footer, .card-heading {
+    display: flex; justify-content: space-between; align-items: baseline; gap: .8rem;
+  }
+  h1 { font-size: 1.58rem; font-weight: 560; letter-spacing: -.04em; }
+  h2 { font-size: 1rem; font-weight: 550; }
+  .muted { color: var(--muted); }
+  .profile { color: var(--mint); font-size: .91rem; }
+  .calendar {
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .4rem;
+    min-width: 0; min-height: 0;
+    background: #171e1a; border: 1px solid var(--line); border-radius: .6rem;
+    padding: .68rem .84rem;
+  }
+  .calendar-range { font-size: .78rem; white-space: nowrap; }
+  .map { width: 100%; }
+  .map-scroller { display: grid; align-content: center; min-width: 0; overflow: auto hidden; }
+  .map-content {
+    display: grid;
+    grid-template-columns: 2.2rem repeat(var(--weeks), minmax(0, 1fr));
+    grid-template-rows: .92rem repeat(7, minmax(0, 1fr));
+    gap: clamp(2px, .47vmin, 4px);
+    min-width: 31rem;
+    align-items: center;
+  }
+  .month, .weekday { color: var(--muted); font-size: .7rem; line-height: 1; white-space: nowrap; }
+  .month { grid-row: 1; }
+  .weekday { grid-column: 1; }
+  .cell {
+    display: block; inline-size: 100%; min-height: 0; aspect-ratio: 1;
+    max-height: 3.9vh; padding: 0; border: 0; border-radius: 2px; cursor: pointer;
+  }
+  .l0 { background: var(--l0); }
+  .l1 { background: var(--l1); }
+  .l2 { background: var(--l2); }
+  .l3 { background: var(--l3); }
+  .l4 { background: var(--l4); }
+  .cell[aria-pressed="true"], .cell:focus-visible {
+    outline: 1px solid #f0f6f2; outline-offset: 1px; z-index: 1;
+  }
+  .calendar-footer { align-items: center; font-size: .79rem; min-height: 1.06rem; }
+  .legend { display: flex; align-items: center; gap: .27rem; white-space: nowrap; font-size: .69rem; }
+  .legend i { width: .75rem; height: .75rem; border-radius: 2px; }
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .91fr); gap: .72rem; }
+  .card { padding: .6rem .84rem; border: 1px solid var(--line); border-radius: .6rem; min-width: 0; }
+  .card-heading { align-items: baseline; }
+  .commit-total { color: var(--mint); font-size: 1.04rem; white-space: nowrap; }
+  .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .43rem; height: clamp(35px, 16.4vh, 111px); margin-top: .32rem; }
+  .bar {
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .2rem;
+    padding: 0; border: 0; background: transparent; cursor: pointer;
+  }
+  .bar i { align-self: end; width: 66%; height: var(--amount); background: #47705b; border-radius: 3px 3px 0 0; }
+  .bar[aria-pressed="true"] i { background: var(--mint); }
+  .bar span { font-size: .71rem; color: var(--muted); white-space: nowrap; }
+  .commit-selection { font-size: .76rem; min-height: 1.05rem; }
+  .subject { margin-top: .6rem; font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .commit-meta, .freshness { margin-top: .36rem; color: var(--muted); font-size: .77rem; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); font-size: .85rem; }
+  .bars .empty { grid-column: 1 / -1; align-self: center; }
+  @media (max-aspect-ratio: 1/1) {
+    .shell { height: auto; min-height: 100%; grid-template-rows: auto auto auto; }
+    .lower { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="shell" aria-labelledby="title">
+  <header>
+    <h1 id="title">GitHub Activity</h1>
+    <p class="profile" id="profile" data-login="PRABHMANNAT">@PRABHMANNAT</p>
+  </header>
+  <section class="calendar" aria-labelledby="calendar-title">
+    <div class="calendar-heading">
+      <h2 id="calendar-title">Profile contributions</h2>
+      <span class="muted calendar-range" id="calendar-range"></span>
+    </div>
+    <div class="map-scroller">
+      <div class="map" id="calendar"><p class="empty">Waiting for the profile calendar</p></div>
+    </div>
+    <div class="calendar-footer">
+      <output id="selected-day"></output>
+      <div class="legend muted" aria-label="Contribution heatmap from less to more">Less
+        <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More
+      </div>
+    </div>
+  </section>
+  <div class="lower">
+    <section class="card" aria-labelledby="commits-title">
+      <div class="card-heading"><h2 id="commits-title">Public commits · 7 days</h2><strong class="commit-total" id="commit-total">—</strong></div>
+      <div class="bars" id="bars"><p class="empty">Waiting for GitHub commit search</p></div>
+      <p class="commit-selection muted" id="commit-selection"></p>
+    </section>
+    <section class="card" aria-labelledby="latest-title">
+      <h2 id="latest-title">Latest public commit</h2>
+      <p class="subject" id="subject">—</p>
+      <p class="commit-meta" id="commit-meta"></p>
+      <p class="freshness" id="updated">Default branches · UTC</p>
+    </section>
+  </div>
+</main>
+<script>
+  (() => {
+    const get = (id) => document.getElementById(id);
+    const put = (id, text) => { get(id).textContent = text; };
+    const day = 86_400_000;
+    const formatter = (options) => new Intl.DateTimeFormat("en", { ...options, timeZone: "UTC" });
+    const longDate = formatter({ day: "numeric", month: "short", year: "numeric" });
+    const shortDate = formatter({ day: "numeric", month: "short" });
+    const month = formatter({ month: "short" });
+    const number = new Intl.NumberFormat("en");
+    const countText = (n, noun) => number.format(n) + " " + noun + (n === 1 ? "" : "s");
+    let calendarAt, commitsAt, activeCell, activeBar;
+
+    function calendar(data) {
+      const days = data?.days ?? [];
+      if (!days.length || calendarAt === data.checkedAt) return;
+      calendarAt = data.checkedAt;
+      const firstDay = Date.parse(days[0][0]);
+      const lastDay = Date.parse(days.at(-1)[0]);
+      const firstWeek = firstDay - new Date(firstDay).getUTCDay() * day;
+      const weeks = Math.floor((lastDay - firstWeek) / (day * 7)) + 1;
+      const grid = document.createElement("div");
+      grid.className = "map-content";
+      grid.style.setProperty("--weeks", weeks);
+      for (const [text, row] of [["Mon", 3], ["Wed", 5], ["Fri", 7]]) {
+        const label = document.createElement("span");
+        label.className = "weekday";
+        label.textContent = text;
+        label.style.gridRow = row;
+        grid.append(label);
+      }
+      let previousMonth, labelColumn = -3;
+      const buttons = [];
+
+      function select(index, focus = false) {
+        const button = buttons[index];
+        if (!button) return;
+        const previous = grid.querySelector('[aria-pressed="true"]');
+        if (previous) { previous.tabIndex = -1; previous.setAttribute("aria-pressed", "false"); }
+        button.setAttribute("aria-pressed", "true");
+        button.tabIndex = 0;
+        activeCell = days[index][0];
+        put("selected-day", button.title);
+        if (focus) button.focus();
+      }
+
+      days.forEach(([date, count, level], i) => {
+        const stamp = Date.parse(date);
+        const offset = Math.round((stamp - firstWeek) / day);
+        const column = Math.floor(offset / 7) + 2;
+        const monthName = month.format(stamp);
+        if (previousMonth !== monthName && column - labelColumn >= 3) {
+          const label = document.createElement("span");
+          label.className = "month";
+          label.style.gridColumn = column;
+          label.textContent = monthName;
+          grid.append(label);
+          previousMonth = monthName;
+          labelColumn = column;
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "cell l" + level;
+        button.style.gridColumn = column;
+        button.style.gridRow = offset % 7 + 2;
+        button.title = longDate.format(stamp) + " · " + countText(count, "contribution");
+        button.setAttribute("aria-label", button.title);
+        button.setAttribute("aria-pressed", "false");
+        button.tabIndex = -1;
+        button.addEventListener("click", () => select(i));
+        button.addEventListener("keydown", (event) => {
+          const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];
+          if (step === undefined) return;
+          event.preventDefault();
+          select(i + step, true);
+        });
+        buttons.push(button);
+        grid.append(button);
+      });
+      get("calendar").replaceChildren(grid);
+      const current = days.findIndex(([date]) => date === activeCell);
+      select(current >= 0 ? current : days.length - 1);
+      const total = days.reduce((sum, [, count]) => sum + count, 0);
+      put("calendar-range", countText(total, "contribution") + " · Past year");
+    }
+
+    function commits(data) {
+      const days = data?.days ?? [];
+      if (!days.length || commitsAt === data.checkedAt) return;
+      commitsAt = data.checkedAt;
+      const max = Math.max(1, ...days.map(([, count]) => count));
+      put("commit-total", number.format(days.reduce((sum, [, count]) => sum + count, 0)));
+      const buttons = days.map(([date, count]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "bar";
+        button.title = shortDate.format(Date.parse(date)) + " · " + countText(count, "commit");
+        button.setAttribute("aria-label", button.title);
+        button.setAttribute("aria-pressed", "false");
+        button.style.setProperty("--amount", count === 0 ? "2px" : (count / max * 100) + "%");
+        const column = document.createElement("i");
+        const label = document.createElement("span");
+        label.textContent = shortDate.format(Date.parse(date));
+        button.append(column, label);
+        button.addEventListener("click", () => select(button, date));
+        return button;
+      });
+
+      function select(button, date) {
+        activeBar = date;
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        put("commit-selection", button.title + " · UTC");
+      }
+
+      get("bars").replaceChildren(...buttons);
+      const last = days.length - 1;
+      const current = days.findIndex(([date]) => date === activeBar);
+      const selected = current >= 0 ? current : last;
+      select(buttons[selected], days[selected][0]);
+      const latest = data.latest;
+      put("subject", latest?.subject || "No public commits found in this window");
+      put("commit-meta", latest ? latest.repo + " · " + latest.sha + " · " + shortDate.format(Date.parse(latest.date)) : "");
+    }
+
+    function freshness() {
+      const checked = [calendarAt, commitsAt].filter(Number.isFinite);
+      const delayed = checked.length && Date.now() - Math.min(...checked) > 2 * 3_600_000;
+      put("updated", delayed ? "GitHub data delayed · Cached results" : "Public commit search · Default branches");
+    }
+
+    window.phonebox?.on("push", (items) => {
+      const activity = items?.["github-activity"]?.data;
+      if (activity?.login?.toLowerCase() !== get("profile").dataset.login.toLowerCase()) return;
+      calendar(activity.calendar);
+      commits(activity.commits);
+      freshness();
+    });
+    setInterval(() => { if (!document.hidden) freshness(); }, 300_000);
+  })();
+</script>
+</body>
+</html>
