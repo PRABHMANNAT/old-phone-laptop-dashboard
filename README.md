@@ -1,74 +1,73 @@
-# PhoneBox Dual Clock
+# Old Phone Laptop Dashboard
 
-A landscape clock screen for [PhoneBox](https://github.com/ersinkoc/phonebox). India is on the left and Sydney, Australia is on the right. Each clock has a 12-hour display, AM or PM, and its local date.
+Turn an old Android phone into a USB dashboard and control panel for a Windows laptop. Monitor your PC, see Windows alerts, approve Codex requests, and keep clocks and work tools visible without taking up space on your main screen. Built on [PhoneBox](https://github.com/ersinkoc/phonebox) and tested in landscape on a Xiaomi Redmi 6A with Windows 11.
 
-The widget renders in PhoneBox’s Custom HTML sandbox. It uses the device clock and standard time zones to handle midnight and Sydney daylight saving time. It refreshes once per minute. The installer embeds the two monochrome WebP photographs for offline display.
+![Laptop performance on the Redmi 6A, with CPU, GPU, memory, and GPU temperature graphs](assets/laptop-preview.png)
 
-## Install on Windows
+## Screens
 
-Start the PhoneBox agent. From the cloned repository, run the installer with PowerShell 7:
+| Screen | What it shows |
+| --- | --- |
+| World Clock | Large 12-hour clocks and local dates for India and Sydney, with monochrome landmark photos. The phone handles Sydney daylight saving time. |
+| Laptop | CPU load, GPU load, memory use, and GPU temperature in a 2×2 grid. |
+| Storage & Network | C: free space and separate download and upload traces in two full-height panels. |
+| Usage | Remaining Codex allowance, reset countdown, a daily budget estimate, and published reset announcements and history. |
+| GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
+| Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
+| Services | Website availability and optional Vercel production deployment status. |
+| Today | An optional Outlook agenda, daily checklist, and Pomodoro timer. |
+
+The charts use real PhoneBox telemetry and hold up to a minute of samples in memory while the widget is open. The interface uses local fonts and images, static styling, and color for the chart traces. The Windows agent serves the panel locally over USB. Public feeds, site checks, and Vercel access need internet only on the laptop.
+
+## Set up the USB connection
+
+1. Install the Windows agent and Android app from the official [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases). The tested setup used PhoneBox 0.10.20, a USB data cable, and ADB. [PhoneBox installation guide](https://github.com/ersinkoc/phonebox#install)
+2. Enable USB debugging on the phone, connect it, and confirm the laptop's debugging prompt on the phone. Run `adb devices` and confirm it shows the phone as `device`.
+3. Open PhoneBox and check that the agent and panel can communicate. The scripts use `http://127.0.0.1:8765`. Leave optional Wi-Fi access off for a USB-only setup.
+
+## Install the screens
+
+Run the installers you want from a PowerShell 7 session while PhoneBox is running. The usage and GitHub collectors also require Node.js 18 or newer. Replace the GitHub login with the public profile you want to display.
 
 ```powershell
+git clone https://github.com/PRABHMANNAT/old-phone-laptop-dashboard.git
+cd old-phone-laptop-dashboard
+
 pwsh -NoProfile -File .\Install-ClockPage.ps1
-```
-
-The script adds **World Clock** as the first page and makes it the home page. Running it again updates the same page. Landscape mode gives both clocks the most room. The other pages stay available through the PhoneBox page buttons.
-
-Open `clock.html` directly in a browser to preview the clocks.
-
-## Laptop stats page
-
-With PhoneBox running, apply the six-stat layout from PowerShell 7:
-
-```powershell
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
-```
-
-**Laptop** shows CPU load, GPU load, memory use, and GPU temperature in a two-by-two grid. The next page, **Storage & Network**, gives the C: free-space and network charts a full-height panel each in landscape. The network chart plots download and upload separately. Both pages use PhoneBox's live telemetry and keep up to 60 seconds of samples in memory while the widget is open.
-
-The installer embeds the [Geist](https://vercel.com/font) Latin font locally. [SIL Open Font License](assets/geist-OFL.txt)
-
-## Notifications and Codex approvals
-
-With PhoneBox running on Windows, install the Notifications page from PowerShell 7:
-
-```powershell
-pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals
-```
-
-The page pairs live AI sessions with an inbox for new Windows app notifications. The notification bridge starts at Windows sign-in and forwards toast text to the local PhoneBox agent. Windows notification access must already be allowed. Use **Clear** on the phone to clear its inbox. The original Windows notifications remain in Notification Center.
-
-Open a new Codex chat and review the PhoneBox `PermissionRequest` hook in **Settings → Hooks** or `/hooks` in the CLI. Codex permission requests then show **Allow** and **Deny** on the connected phone. If the phone is unavailable or the request times out, Codex uses its own prompt. Windows app notifications are displayed in the inbox, and actions for those apps stay in Windows. [PhoneBox permission prompt guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#ai-agent-permission-prompts)
-
-## Codex usage page
-
-With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
-
-```powershell
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
+pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
+pwsh -NoProfile -File .\Install-Notifications.ps1
 ```
 
-The Usage page displays remaining allowance and its reset time from PhoneBox. Its daily budget shows how much allowance you can use per day if you spread it evenly until the next reset. The collector saves quota snapshots locally for two days and compares samples within the current reset window. Recent usage appears once enough samples have been collected.
+The clock installer makes World Clock the first page and the home screen. The laptop installer updates the Desk page and inserts Storage & Network after it. Open `clock.html` in a browser to preview the clocks. [Storage & Network on the Redmi 6A](assets/storage-network-preview.png)
 
-Windows Task Scheduler reads the public NextReset feed at sign-in and every 15 minutes. The right panel displays active announcements or rollouts and up to ten recent confirmations. Each record preserves the original source, timestamp, verification status, scope and revision. The source's publication time can differ from when the reset reaches an account. Personal quota samples stay on the laptop and its PhoneBox panel.
+## Approve Codex requests from the phone
 
-The tracker is based on the [NextReset Codex Public Reset Dataset](https://nextreset.org/developers/#dataset-codex). Global resets apply to the accounts and limits in each announcement. A forthcoming reset appears only when the feed has a verified active notice. If the feed becomes stale, the panel shows its last successful source timestamp. [OpenAI’s reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
+Run `pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals`, then open a new Codex chat and review the PhoneBox `PermissionRequest` hook under **Settings → Hooks** or `/hooks` in the CLI. The connected phone shows **Allow** and **Deny** for supported requests. Codex falls back to its normal prompt if the phone is unavailable or the request expires. [PhoneBox permission prompt guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#ai-agent-permission-prompts)
 
-## GitHub activity page
+The Windows notification bridge uses Windows notification access and starts at sign-in. The inbox mirrors new toast text. **Clear** clears the phone's inbox. Actions on other Windows apps and the original notifications stay in Windows.
 
-With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
+## Add Services and Today
+
+- For **Services**, add a PhoneBox **Website status** widget with the URLs you want to check. Add a **Command** widget for [Get-VercelProductionStatus.ps1](examples/Get-VercelProductionStatus.ps1) using its absolute path, your Vercel project IDs, and a team ID if the projects belong to a team. The helper expects an installed, signed-in Vercel CLI and only lists deployments. [Vercel CLI API command](https://vercel.com/docs/cli/api)
+- For **Today**, add the native **Checklist** and **Pomodoro** widgets. For upcoming events, add a **Command** widget that runs [Get-OutlookAgenda.ps1](examples/Get-OutlookAgenda.ps1) from its absolute path. It uses a configured classic Outlook desktop profile and shows up to four events over seven days. It shows private entries as `Busy`.
+- For **weather and controls**, add PhoneBox's native Weather widget to any page. Add the laptop shortcuts you want available on the connected phone. [PhoneBox widgets and controls](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
+
+For example, enter these commands in the appropriate PhoneBox widgets using your own paths and IDs. A 10-minute refresh for deployments and a 15-minute refresh for the agenda are enough for a desk display.
 
 ```powershell
-pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
+& 'C:\path\to\old-phone-laptop-dashboard\examples\Get-VercelProductionStatus.ps1' -ProjectId 'prj_first','prj_second' -TeamId 'team_example'
+& 'C:\path\to\old-phone-laptop-dashboard\examples\Get-OutlookAgenda.ps1'
 ```
 
-The new **GitHub** page shows a tappable heatmap of the past year's profile contributions and a seven-day chart of public commits by author date in UTC. GitHub counts several kinds of work in the profile calendar. The commit chart and latest commit card use GitHub's public search index for default branches. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
+## Keep the panel on
 
-The collector refreshes at Windows sign-in and hourly. It uses GitHub's public endpoints without an account token and keeps the most recent successful data in PhoneBox.
+Use landscape mode and enable PhoneBox's **Keep awake** and **Open on connect** options. For steady full brightness, set Android's manual brightness to maximum, turn off PhoneBox's automatic brightness and Night mode, and set **Idle dim** to `0`. Use PhoneBox's Windows startup option or start the agent at Windows sign-in. [PhoneBox display and startup guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
 
-## Photo credits
+## Data and credits
 
-- Golden Temple by Raavimohantydelhi. [Original photograph](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- Sydney Opera House by Tim Sheerman-Chase. [Original photograph](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
-
-Both photographs were cropped, resized, and converted to monochrome. Each modified image retains its listed license.
+- The Codex collector keeps two days of quota samples on the laptop. Its daily budget estimates how much allowance can be used per day until the next reset. The public feed refreshes at sign-in and every 15 minutes. A reset announcement may apply only to the accounts and limits named in the notice. [NextReset dataset](https://nextreset.org/developers/#dataset-codex) · [OpenAI Codex reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
+- The GitHub collector refreshes at sign-in and hourly using public data. The contribution calendar includes multiple kinds of activity. The commit chart uses indexed default-branch commits by author date in UTC. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
+- Geist is bundled for offline rendering under the [SIL Open Font License](assets/geist-OFL.txt).
+- The cropped monochrome clock photos are by Raavimohantydelhi and Tim Sheerman-Chase. [Golden Temple original and CC BY-SA 4.0 license](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [Sydney Opera House original and CC BY 2.0 license](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg)
