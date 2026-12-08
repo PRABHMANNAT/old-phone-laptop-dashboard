@@ -28,6 +28,18 @@ The installer replaces the Desk layout with **Laptop**, showing CPU load, GPU lo
 
 The installer embeds the [Geist](https://vercel.com/font) Latin font locally. [SIL Open Font License](assets/geist-OFL.txt)
 
+## Notifications and Codex approvals
+
+With PhoneBox running on Windows, install the Notifications page from PowerShell 7:
+
+```powershell
+pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals
+```
+
+The page pairs live AI sessions with an inbox for new Windows app notifications. The notification bridge starts at Windows sign-in and forwards toast text to the local PhoneBox agent. Windows notification access must already be allowed. Use **Clear** on the phone to clear its inbox. The original Windows notifications remain in Notification Center.
+
+Open a new Codex chat and review the PhoneBox `PermissionRequest` hook in **Settings → Hooks** or `/hooks` in the CLI. Codex permission requests then show **Allow** and **Deny** on the connected phone. If the phone is unavailable or the request times out, Codex uses its own prompt. Windows app notifications are displayed in the inbox, and actions for those apps stay in Windows. [PhoneBox permission prompt guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#ai-agent-permission-prompts)
+
 ## Codex usage page
 
 With PhoneBox running, use PowerShell 7 and Node.js 18 or newer:
