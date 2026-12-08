@@ -14,26 +14,45 @@ if (-not $version -or $null -eq $settings.pages) {
     throw 'The agent did not return a supported PhoneBox configuration.'
 }
 
-$page = $settings.pages | Where-Object id -eq 'desk'
-if (-not $page) {
-    $page = [pscustomobject]@{ id = 'desk'; title = 'Laptop'; enabled = $true; widgets = @() }
-    $settings.pages += $page
+$laptop = $settings.pages | Where-Object id -eq 'desk'
+if (-not $laptop) {
+    $laptop = [pscustomobject]@{ id = 'desk'; title = 'Laptop'; enabled = $true; widgets = @() }
+    $settings.pages += $laptop
 }
-$page.title = 'Laptop'
-$page.enabled = $true
-$page.widgets = @([pscustomobject]@{
-    id = 'laptop-stats'
-    type = 'html'
-    x = 0
-    y = 0
-    w = 12
-    h = 6
-    options = @{ html = $html; transparent = $true }
-    appearance = @{ style = 'seamless'; padding = 0; border = $false; shadow = $false }
-})
+$storage = $settings.pages | Where-Object id -eq 'laptop-storage'
+if ($storage -and ($storage.widgets.Count -ne 1 -or $storage.widgets[0].id -ne 'laptop-storage')) {
+    throw "Page 'laptop-storage' is already in use."
+}
+if (-not $storage) {
+    $storage = [pscustomobject]@{ id = 'laptop-storage'; title = 'Storage & Network'; enabled = $true; widgets = @() }
+    $pages = [Collections.Generic.List[object]]::new([object[]]$settings.pages)
+    $pages.Insert(($pages.IndexOf($laptop) + 1), $storage)
+    $settings.pages = $pages.ToArray()
+}
+
+$storageHtml = $html.Replace('data-view="performance"', 'data-view="io"')
+$storageHtml = $storageHtml.Replace('Laptop performance', 'Storage &amp; network')
+$panels = @(
+    @{ Page = $laptop; Title = 'Laptop'; Widget = 'laptop-stats'; Html = $html }
+    @{ Page = $storage; Title = 'Storage & Network'; Widget = 'laptop-storage'; Html = $storageHtml }
+)
+foreach ($panel in $panels) {
+    $panel.Page.title = $panel.Title
+    $panel.Page.enabled = $true
+    $panel.Page.widgets = @([pscustomobject]@{
+        id = $panel.Widget
+        type = 'html'
+        x = 0
+        y = 0
+        w = 12
+        h = 6
+        options = @{ html = $panel.Html; transparent = $true }
+        appearance = @{ style = 'seamless'; padding = 0; border = $false; shadow = $false }
+    })
+}
 
 $body = [Text.Encoding]::UTF8.GetBytes(($settings | ConvertTo-Json -Depth 100))
 Invoke-RestMethod -Uri $endpoint -Method Put -Headers @{ 'X-Config-Version' = $version } `
     -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 20 | Out-Null
 
-Write-Output 'Laptop stats installed on the Desk page.'
+Write-Output 'Installed Laptop and Storage & Network.'
