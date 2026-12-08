@@ -11,6 +11,8 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 | World Clock | Large 12-hour clocks and local dates for India and Sydney, with monochrome landmark photos. The phone handles Sydney daylight saving time. |
 | Laptop | CPU load, GPU load, memory use, and GPU temperature in a 2×2 grid. |
 | Storage & Network | C: free space and separate download and upload traces in two full-height panels. |
+| Audio Controls | Large microphone mute, speaker volume and mute, and audio output controls. |
+| Media & System | Media playback, per-app audio levels, Sound settings, and Lock PC. |
 | Usage | Remaining Codex allowance, reset countdown, a daily budget estimate, and published reset announcements and history. |
 | GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
 | Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
@@ -35,12 +37,19 @@ cd old-phone-laptop-dashboard
 
 pwsh -NoProfile -File .\Install-ClockPage.ps1
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
+pwsh -NoProfile -File .\Install-ControlDeck.ps1
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
 ```
 
 The clock installer makes World Clock the first page and the home screen. The laptop installer updates the Desk page and inserts Storage & Network after it. Open `clock.html` in a browser to preview the clocks. [Storage & Network on the Redmi 6A](assets/storage-network-preview.png)
+
+## Control the laptop
+
+The Control Deck installer adds two adjacent pages after the laptop screens. On **Audio Controls**, **Microphone** toggles the default input and displays its mute state. **Volume** follows the default playback output. Switch to headphones or another device from **Audio output** when Windows lists it.
+
+On **Media & System**, control the active player or adjust individual audio sessions in **App mixer**. Use **Sound settings** to open Windows audio settings. Tap **Lock PC**, then **Confirm lock**, to lock the laptop. The header buttons link the two pages. [PhoneBox Control Deck](https://github.com/ersinkoc/phonebox/blob/v0.10.20/docs/CONTROL-DECK.md)
 
 ## Approve Codex requests from the phone
 
