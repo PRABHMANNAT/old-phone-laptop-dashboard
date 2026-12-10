@@ -43,6 +43,13 @@
     min-width: 0; display: grid; grid-template-rows: auto 1fr; padding-inline: 6px;
   }
   .group + .group { border-inline-start: 1px solid #202429; padding-inline-start: 12px; }
+  body[data-launcher="web-launcher"] header { border-bottom: 0; }
+  .groups.flat {
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center;
+    gap: 3px 2px; padding-block: 3px;
+  }
+  .groups.flat .app { flex: 0 0 calc((100% - 12px) / 7); min-height: clamp(96px, 33.4vh, 114px); }
+  .groups.flat .face { width: min(91%, clamp(44px, 22.2vmin, 80px)); }
   .groups.single-group { grid-template-columns: 1fr; }
   .groups.single-group .group { border-inline-start: 0; padding-inline: 6px; }
   .group h2 {
@@ -64,11 +71,30 @@
     border: 1px solid #323940; background: linear-gradient(155deg, #282e35, #1a1e23 72%);
     box-shadow: inset 0 1px #ffffff13;
   }
+  .face.tinted {
+    border-color: color-mix(in srgb, var(--tile-accent) 24%, #292f37);
+    background: linear-gradient(152deg, color-mix(in srgb, var(--tile-accent) 19%, #20252d), #15191e 92%);
+    box-shadow: inset 0 1px 0 #ffffff17, 0 3px 7px #0003;
+  }
   .app:active .face { border-color: #b7cce3; }
-  .app img { width: 69%; height: 69%; object-fit: contain; }
+  .app img {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 69%; height: 69%; object-fit: contain;
+  }
   .name {
     max-width: 100%; font-size: clamp(11px, 1.75vw, 14px);
     font-weight: 560; letter-spacing: -.025em; line-height: 1.15; text-align: center;
+  }
+  body[data-launcher="project-launcher"] .groups { grid-template-columns: minmax(0, 2.7fr) minmax(0, 4fr); }
+  body[data-launcher="project-launcher"] .groups.single-group { grid-template-columns: 1fr; }
+  body[data-launcher="project-launcher"] #daily .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-launcher="project-launcher"] #more .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body[data-launcher="project-launcher"] .tiles { grid-auto-rows: clamp(92px, 32vh, 108px); }
+  body[data-launcher="project-launcher"] .face { width: min(91%, clamp(43px, 17vmin, 59px)); }
+  body[data-launcher="project-launcher"] .face img { width: 74%; height: 74%; }
+  .project-host {
+    display: block; max-width: 100%; color: #9da8b4; font-size: 10px;
+    line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
   .app:disabled .face, .app[aria-pressed="false"] .face { opacity: .42; }
   .app:disabled .name { color: #a4acb6; }
@@ -82,6 +108,10 @@
   .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #aeb6bf; font-size: 14px; }
   @media (max-width: 560px) {
     .groups { grid-template-columns: 1fr; align-content: start; row-gap: 12px; }
+    .groups.flat { align-content: start; row-gap: 6px; }
+    .groups.flat .app { flex-basis: calc((100% - 6px) / 4); min-height: 95px; }
+    body[data-launcher="project-launcher"] .groups { grid-template-columns: 1fr; }
+    body[data-launcher="project-launcher"] #more .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .group + .group { border-inline-start: 0; padding-inline-start: 6px; }
     .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
     #status { max-width: 92px; }
@@ -91,7 +121,7 @@
 <body>
 <section class="launcher" aria-label="Windows app and website launcher">
   <header>
-    <h1>AI &amp; Apps</h1>
+    <h1 id="launcher-title">AI &amp; Apps</h1>
     <div class="tools">
       <span id="status" role="status"></span>
       <button id="edit" class="utility" type="button" hidden>Edit</button>
@@ -113,13 +143,19 @@
 </section>
 <script>
   (() => {
-    const items = __LAUNCHER_CATALOG__;
+    const { id: launcherId, title, dailyLabel, moreLabel, items } = __LAUNCHER_OPTIONS__;
     if (!Array.isArray(items)) return;
     const bridge = window.phonebox;
-    const key = "ai-launcher-visible";
+    const key = launcherId + "-visible";
     const maxMask = (2 ** items.length) - 1;
-    const dailyIds = new Set(["codex", "chatgpt", "terminal", "gemini", "grok", "qwen"]);
+    document.body.dataset.launcher = launcherId;
+    document.title = title;
+    document.getElementById("launcher-title").textContent = title;
+    document.getElementById("daily-label").textContent = dailyLabel;
+    document.getElementById("more-label").textContent = moreLabel;
     const groups = document.getElementById("groups");
+    const flat = launcherId === "web-launcher";
+    groups.classList.toggle("flat", flat);
     const daily = document.getElementById("daily");
     const more = document.getElementById("more");
     const dailyTiles = daily.querySelector(".tiles");
@@ -135,14 +171,18 @@
     let timer;
     let dailyMask = 0;
 
-    const tiles = items.map(({ id, name, icon, mode, available }, index) => {
+    const tiles = items.map(({ id, name, icon, mode, available, daily: inDaily, accent, domain }, index) => {
       const bit = 2 ** index;
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "app";
-      tile.title = available ? name + " · " + mode : name + " · Not installed";
+      tile.title = available ? name + " · " + (domain || mode) : name + " · Not installed";
       const face = document.createElement("span");
       face.className = "face";
+      if (accent) {
+        face.classList.add("tinted");
+        face.style.setProperty("--tile-accent", accent);
+      }
       const logo = document.createElement("img");
       logo.src = icon;
       logo.alt = "";
@@ -151,15 +191,23 @@
       label.className = "name";
       label.textContent = name;
       tile.append(face, label);
+      if (domain) {
+        const host = document.createElement("small");
+        host.className = "project-host";
+        host.textContent = domain.endsWith(".vercel.app") ? "Vercel" : domain;
+        tile.appendChild(host);
+      }
       tile.addEventListener("click", () => {
         if (draft === null) {
-          bridge?.run("ai-launcher-" + id);
+          bridge?.run(launcherId + "-" + id);
           return;
         }
         draft ^= bit;
         render();
       });
-      if (dailyIds.has(id)) {
+      if (flat) {
+        groups.appendChild(tile);
+      } else if (inDaily) {
         dailyMask |= bit;
         dailyTiles.appendChild(tile);
       } else {
@@ -174,9 +222,9 @@
       cancel.hidden = save.hidden = !editing;
       save.disabled = cancel.disabled = pending !== null;
       empty.hidden = editing || visible !== 0;
-      daily.hidden = !editing && !(visible & dailyMask);
-      more.hidden = !editing && !(visible & (maxMask ^ dailyMask));
-      groups.classList.toggle("single-group", daily.hidden || more.hidden);
+      daily.hidden = flat || (!editing && !(visible & dailyMask));
+      more.hidden = flat || (!editing && !(visible & (maxMask ^ dailyMask)));
+      groups.classList.toggle("single-group", !flat && (daily.hidden || more.hidden));
       for (const { tile, bit, available } of tiles) {
         tile.hidden = !editing && !(visible & bit);
         tile.disabled = editing ? pending !== null : !available || !bridge;
@@ -192,7 +240,7 @@
       pending = draft;
       status.textContent = "Saving…";
       render();
-      bridge.run("ai-launcher-save", pending);
+      bridge.run(launcherId + "-save", pending);
       timer = setTimeout(() => {
         pending = null;
         status.textContent = "Save again";
@@ -202,9 +250,9 @@
 
     bridge?.on("push", (data) => {
       const mask = data?.[key]?.data;
-      if (!Number.isInteger(mask) || mask < 0 || mask > maxMask) return;
-      visible = mask;
-      if (pending === mask) {
+      if (!Number.isInteger(mask) || mask < 0 || mask > 65535) return;
+      visible = mask & maxMask;
+      if (pending === visible) {
         clearTimeout(timer);
         pending = draft = null;
         status.textContent = "";

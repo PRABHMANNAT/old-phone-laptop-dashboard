@@ -15,6 +15,8 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 | Media & Sound | Media playback, per-app audio levels, and Windows Sound settings. |
 | Laptop Controls | Twelve app-style Windows shortcuts on one screen, including capture, display recovery, notifications, and closing apps. |
 | AI & Apps | Sixteen shortcuts to installed Windows apps and AI websites, with an editable grid. |
+| Websites | Thirteen browser shortcuts for mail, messaging, social media, and work in one grid. |
+| Projects | Prabh World, Playground, and other live project sites grouped on one page. |
 | Usage | Remaining Codex allowance, reset countdown, a daily budget estimate, and published reset announcements and history. |
 | GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
 | Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
@@ -41,6 +43,8 @@ pwsh -NoProfile -File .\Install-ClockPage.ps1
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
 pwsh -NoProfile -File .\Install-ControlDeck.ps1
 pwsh -NoProfile -File .\Install-AiLauncher.ps1
+pwsh -NoProfile -File .\Install-AiLauncher.ps1 -Screen Websites
+pwsh -NoProfile -File .\Install-AiLauncher.ps1 -Screen Projects
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
@@ -61,6 +65,10 @@ On **Media & Sound**, control the active player, adjust individual audio session
 **Close Apps** asks for a second tap, then requests a normal close for eligible visible app windows in the current session. PhoneBox and Windows shell components stay available. Apps may show their own save prompts, and Windows can block close requests to elevated windows. [How Windows closes app windows](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-close)
 
 **AI & Apps** sits after **Laptop Controls**. **Daily** puts Codex, ChatGPT Web, Terminal, Gemini, Grok, and Qwen on the left. **More apps** holds the other shortcuts. Tap a tile to open the app or website in Windows. Use **Edit** and **Save** to show or hide tiles. PhoneBox stores that selection on the laptop and embeds the graphics locally. [Lobe Icons license](assets/launcher/lobe-icons-LICENSE.txt) · [Devicon license](assets/launcher/devicon-LICENSE.txt)
+
+**Websites** sits after **AI & Apps**. Its thirteen tiles open websites in the Windows browser using its existing sign-ins. **Edit** and **Save** apply to this screen's shortcuts independently. The tile icons are bundled as local SVGs. [SVG Logos](https://iconify.design/docs/icons/icon-sets/logos/) · [Outlook icon license](assets/websites/vscode-icons-LICENSE.txt)
+
+**Projects** sits after **Websites** and uses an illustrated icon for each shortcut. The main sites show their domains, and the additional project tiles show either a custom domain or a Vercel label.
 
 ## Approve Codex requests from the phone
 
