@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI &amp; Apps</title>
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url("assets/geist-latin.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+  }
+  :root { color-scheme: dark; color: #f0f2f4; font-family: Geist, Roboto, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100%; background: #0c0e10; }
+  .launcher {
+    height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr);
+    padding: 3px clamp(6px, 1.7vw, 17px) 4px;
+  }
+  header {
+    min-height: 35px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 5px 3px; border-bottom: 1px solid #262a2e;
+  }
+  h1 { margin: 0; font-size: clamp(15px, 2.7vw, 19px); letter-spacing: -.035em; font-weight: 610; }
+  .tools { display: flex; align-items: center; gap: 6px; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  .utility {
+    min-height: 32px; padding: 0 10px; border-radius: 7px;
+    border: 1px solid #2c3238; background: #15191e; color: #d8dde1;
+    font-size: 12px; font-weight: 560; white-space: nowrap;
+  }
+  #save { background: #e8ecf0; border-color: #e8ecf0; color: #151a20; }
+  #save:disabled { opacity: .6; }
+  #status { font-size: 11px; color: #aab4bf; text-align: end; }
+  button:focus-visible { outline: 2px solid #b9d6ff; outline-offset: 2px; }
+  .groups {
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+    min-height: 0; overflow: auto; padding-block: 10px 6px;
+  }
+  .group {
+    min-width: 0; display: grid; grid-template-rows: auto 1fr; padding-inline: 6px;
+  }
+  .group + .group { border-inline-start: 1px solid #202429; padding-inline-start: 12px; }
+  .groups.single-group { grid-template-columns: 1fr; }
+  .groups.single-group .group { border-inline-start: 0; padding-inline: 6px; }
+  .group h2 {
+    margin: 0 0 2px 7px; color: #aab2be; font-size: 12px;
+    font-weight: 570; letter-spacing: -.01em; line-height: 1.3;
+  }
+  .tiles {
+    display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: clamp(82px, 30vh, 102px); align-content: safe center; gap: 2px;
+  }
+  .app {
+    min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 3px 0; border: 1px solid transparent; border-radius: 10px;
+    background: transparent;
+  }
+  .face {
+    position: relative; display: grid; place-items: center; width: min(91%, clamp(42px, 18.2vmin, 61px));
+    flex: none; aspect-ratio: 1; border-radius: 24%;
+    border: 1px solid #323940; background: linear-gradient(155deg, #282e35, #1a1e23 72%);
+    box-shadow: inset 0 1px #ffffff13;
+  }
+  .app:active .face { border-color: #b7cce3; }
+  .app img { width: 69%; height: 69%; object-fit: contain; }
+  .name {
+    max-width: 100%; font-size: clamp(11px, 1.75vw, 14px);
+    font-weight: 560; letter-spacing: -.025em; line-height: 1.15; text-align: center;
+  }
+  .app:disabled .face, .app[aria-pressed="false"] .face { opacity: .42; }
+  .app:disabled .name { color: #a4acb6; }
+  .app[aria-pressed="true"] .face { border-color: #8caecc; }
+  .app[aria-pressed] .face::after {
+    content: "+"; position: absolute; inset: -4px -4px auto auto; width: 18px; height: 18px;
+    display: grid; place-items: center; background: #eaf0f5; color: #123047;
+    border: 1px solid #c4d7e8; border-radius: 50%; font-size: 13px; line-height: 1;
+  }
+  .app[aria-pressed="true"] .face::after { content: "✓"; }
+  .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #aeb6bf; font-size: 14px; }
+  @media (max-width: 560px) {
+    .groups { grid-template-columns: 1fr; align-content: start; row-gap: 12px; }
+    .group + .group { border-inline-start: 0; padding-inline-start: 6px; }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+    #status { max-width: 92px; }
+  }
+</style>
+</head>
+<body>
+<section class="launcher" aria-label="Windows app and website launcher">
+  <header>
+    <h1>AI &amp; Apps</h1>
+    <div class="tools">
+      <span id="status" role="status"></span>
+      <button id="edit" class="utility" type="button" hidden>Edit</button>
+      <button id="cancel" class="utility" type="button" hidden>Cancel</button>
+      <button id="save" class="utility" type="button" hidden>Save</button>
+    </div>
+  </header>
+  <main class="groups" aria-label="Shortcuts" id="groups">
+    <section class="group" aria-labelledby="daily-label" id="daily">
+      <h2 id="daily-label">Daily</h2>
+      <div class="tiles" style="--columns: 3"></div>
+    </section>
+    <section class="group" aria-labelledby="more-label" id="more">
+      <h2 id="more-label">More apps</h2>
+      <div class="tiles" style="--columns: 5"></div>
+    </section>
+    <p class="empty" id="empty" hidden>No shortcuts shown. Tap Edit to add some.</p>
+  </main>
+</section>
+<script>
+  (() => {
+    const items = __LAUNCHER_CATALOG__;
+    if (!Array.isArray(items)) return;
+    const bridge = window.phonebox;
+    const key = "ai-launcher-visible";
+    const maxMask = (2 ** items.length) - 1;
+    const dailyIds = new Set(["codex", "chatgpt", "terminal", "gemini", "grok", "qwen"]);
+    const groups = document.getElementById("groups");
+    const daily = document.getElementById("daily");
+    const more = document.getElementById("more");
+    const dailyTiles = daily.querySelector(".tiles");
+    const moreTiles = more.querySelector(".tiles");
+    const empty = document.getElementById("empty");
+    const edit = document.getElementById("edit");
+    const cancel = document.getElementById("cancel");
+    const save = document.getElementById("save");
+    const status = document.getElementById("status");
+    let visible = maxMask;
+    let draft = null;
+    let pending = null;
+    let timer;
+    let dailyMask = 0;
+
+    const tiles = items.map(({ id, name, icon, mode, available }, index) => {
+      const bit = 2 ** index;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "app";
+      tile.title = available ? name + " · " + mode : name + " · Not installed";
+      const face = document.createElement("span");
+      face.className = "face";
+      const logo = document.createElement("img");
+      logo.src = icon;
+      logo.alt = "";
+      face.appendChild(logo);
+      const label = document.createElement("span");
+      label.className = "name";
+      label.textContent = name;
+      tile.append(face, label);
+      tile.addEventListener("click", () => {
+        if (draft === null) {
+          bridge?.run("ai-launcher-" + id);
+          return;
+        }
+        draft ^= bit;
+        render();
+      });
+      if (dailyIds.has(id)) {
+        dailyMask |= bit;
+        dailyTiles.appendChild(tile);
+      } else {
+        moreTiles.appendChild(tile);
+      }
+      return { tile, bit, available };
+    });
+
+    function render() {
+      const editing = draft !== null;
+      edit.hidden = editing || !bridge;
+      cancel.hidden = save.hidden = !editing;
+      save.disabled = cancel.disabled = pending !== null;
+      empty.hidden = editing || visible !== 0;
+      daily.hidden = !editing && !(visible & dailyMask);
+      more.hidden = !editing && !(visible & (maxMask ^ dailyMask));
+      groups.classList.toggle("single-group", daily.hidden || more.hidden);
+      for (const { tile, bit, available } of tiles) {
+        tile.hidden = !editing && !(visible & bit);
+        tile.disabled = editing ? pending !== null : !available || !bridge;
+        if (editing) tile.setAttribute("aria-pressed", String(Boolean(draft & bit)));
+        else tile.removeAttribute("aria-pressed");
+      }
+    }
+
+    edit.addEventListener("click", () => { draft = visible; status.textContent = "Tap to show or hide"; render(); });
+    cancel.addEventListener("click", () => { draft = null; status.textContent = ""; render(); });
+    save.addEventListener("click", () => {
+      if (draft === visible) { draft = null; status.textContent = ""; render(); return; }
+      pending = draft;
+      status.textContent = "Saving…";
+      render();
+      bridge.run("ai-launcher-save", pending);
+      timer = setTimeout(() => {
+        pending = null;
+        status.textContent = "Save again";
+        render();
+      }, 7000);
+    });
+
+    bridge?.on("push", (data) => {
+      const mask = data?.[key]?.data;
+      if (!Number.isInteger(mask) || mask < 0 || mask > maxMask) return;
+      visible = mask;
+      if (pending === mask) {
+        clearTimeout(timer);
+        pending = draft = null;
+        status.textContent = "";
+      }
+      render();
+    });
+    render();
+  })();
+</script>
+</body>
+</html>

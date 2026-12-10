@@ -14,6 +14,7 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 | Audio Controls | Large microphone mute, speaker volume and mute, and audio output controls. |
 | Media & Sound | Media playback, per-app audio levels, and Windows Sound settings. |
 | Laptop Controls | Twelve app-style Windows shortcuts on one screen, including capture, display recovery, notifications, and closing apps. |
+| AI & Apps | Sixteen shortcuts to installed Windows apps and AI websites, with an editable grid. |
 | Usage | Remaining Codex allowance, reset countdown, a daily budget estimate, and published reset announcements and history. |
 | GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
 | Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
@@ -39,6 +40,7 @@ cd old-phone-laptop-dashboard
 pwsh -NoProfile -File .\Install-ClockPage.ps1
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
 pwsh -NoProfile -File .\Install-ControlDeck.ps1
+pwsh -NoProfile -File .\Install-AiLauncher.ps1
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
@@ -57,6 +59,8 @@ On **Media & Sound**, control the active player, adjust individual audio session
 **Laptop Controls** keeps twelve shortcuts in a single landscape grid. All twelve icons come from one local SVG embedded by the installer. **Settings** opens Windows Settings. **Screenshot** uses Win + PrtSc to save a full-screen capture on Windows. **Reset Display** sends Win + Ctrl + Shift + B after confirmation. [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows) · [Microsoft display recovery guide](https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows)
 
 **Close Apps** asks for a second tap, then requests a normal close for eligible visible app windows in the current session. PhoneBox and Windows shell components stay available. Apps may show their own save prompts, and Windows can block close requests to elevated windows. [How Windows closes app windows](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-close)
+
+**AI & Apps** sits after **Laptop Controls**. **Daily** puts Codex, ChatGPT Web, Terminal, Gemini, Grok, and Qwen on the left. **More apps** holds the other shortcuts. Tap a tile to open the app or website in Windows. Use **Edit** and **Save** to show or hide tiles. PhoneBox stores that selection on the laptop and embeds the graphics locally. [Lobe Icons license](assets/launcher/lobe-icons-LICENSE.txt) · [Devicon license](assets/launcher/devicon-LICENSE.txt)
 
 ## Approve Codex requests from the phone
 
