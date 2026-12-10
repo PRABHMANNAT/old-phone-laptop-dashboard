@@ -1,0 +1,92 @@
+diff --git a/android/app/src/main/assets/www/style.css b/android/app/src/main/assets/www/style.css
+index 713bd1b..9632a20 100644
+--- a/android/app/src/main/assets/www/style.css
++++ b/android/app/src/main/assets/www/style.css
+@@ -378,39 +378,48 @@ body.night.shifted #wake { right: calc(var(--pad-r) + 4vmin); transform: transla
+ body.night #navCard, body.night #navChip { display: none; }
+ 
+ .toast {
+-  position: fixed; z-index: 20; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+-  display: flex; flex-direction: column; align-items: center; max-width: 80vw;
+-  padding: 8px 16px; border-radius: 12px; font-size: 13px;
+-  background: rgba(20, 24, 30, .97); border: 1px solid var(--line);
++  --toast-status: #405364;
++  position: fixed; z-index: 20; left: 50%; bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
++  transform: translate(-50%, 20px);
++  display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: min(88vw, 460px);
++  padding: 8px 16px 9px; border-radius: 14px; font-size: 14px; line-height: 1.35;
++  background: linear-gradient(170deg, #fff 0%, #f6f7f8 40%, #e6e9ee 100%);
++  border: 1px solid #d7dce3; color: #191b20;
++  box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(0, 0, 0, .28);
+   opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+ }
+ .toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+ .toast b { font-size: 13.5px; }
++.toast > b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
++.toast .ico { color: var(--toast-status); }
+ .toast.on { opacity: 1; transform: translate(-50%, 0); }
+-.toast.err { border-color: rgba(239, 68, 68, .5); color: #fecaca; }
+-.toast.ok { border-color: rgba(34, 197, 94, .5); color: #bbf7d0; }
+-.toast.warn { border-color: rgba(245, 158, 11, .5); color: #fde68a; }
++.toast.err { --toast-status: #9d282c; }
++.toast.ok { --toast-status: #186647; }
++.toast.warn { --toast-status: #82591a; }
+ /* a finish toast that carries a change summary takes a tap: only that one, so a plain toast still lets the panel
+    underneath have the tap (the base rule keeps pointer-events: none) */
+ .toast.tap { pointer-events: auto; cursor: pointer; }
+ .tmsg-row { display: flex; align-items: center; }
+ .tmsg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+-.tchev { color: var(--muted); transition: transform .2s; }
++.tchev { color: #4c5665; transition: transform .2s; }
+ .toast.open .tchev { transform: rotate(180deg); }
+ /* the opened file list: a grid so every count lines up on the right however long the names are, and the toast widens
+    to the widest name rather than ellipsing what the tap was meant to reveal */
+ .toast.open { max-width: min(92vw, 460px); align-items: stretch; }
+-.tchg { display: grid; gap: 1px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); text-align: start; }
+-.tchg-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: 12px; color: var(--text); }
+-.tchg-a { font-style: normal; font-size: 10px; color: var(--dim); }
+-.tchg-a.create { color: var(--ok); }
+-.tchg-a.delete { color: var(--err); }
++.tchg { display: grid; gap: 1px; margin-top: 7px; padding-top: 7px; border-top: 1px solid #c8cdd4; text-align: start; }
++.tchg-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: 12px; color: #252930; }
++.tchg-a { font-style: normal; font-size: 10px; color: #5c6675; }
++.tchg-a.create { color: #186647; }
++.tchg-a.delete { color: #9d282c; }
+ .tchg-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .tchg-c { display: flex; gap: 5px; }
+ .tchg-c b { font-weight: 600; }
+-.tchg-c .add { color: var(--ok); }
+-.tchg-c .del { color: var(--err); }
+-.tchg-row.more { grid-template-columns: 1fr; color: var(--muted); }
++.tchg-c .add { color: #186647; }
++.tchg-c .del { color: #9d282c; }
++.tchg-row.more { grid-template-columns: 1fr; color: #4c5665; }
++@media (prefers-reduced-motion: reduce) {
++  .toast, .toast .tchev { transition: none; }
++}
+ 
+ /* ---------- clock ---------- */
+ .w-clock { display: flex; flex-direction: column; justify-content: center; padding-inline-start: 2px; text-align: start; }
+@@ -2586,7 +2595,7 @@ body[data-theme="white"] {
+   color-scheme: light;
+ }
+ body[data-theme="white"] :is(#dots.pagebar, #dots.paused, #overview, .ov-tile, #ptitle, #wake .note,
+-  #navCard, #navChip, .toast, .p-sheet, .ap-card, .session-panel, .session-panel-head, .ap-detail, .ap-custom input) {
++  #navCard, #navChip, .p-sheet, .ap-card, .session-panel, .session-panel-head, .ap-detail, .ap-custom input) {
+   background: var(--bg);
+ }
+ body[data-theme="white"] #dots i,
+@@ -2640,10 +2649,10 @@ body[data-theme="white"] :is(.ap-detail, .cmd-o, .dcf-mt, .obs-pill.on b, .obs-p
+   .ap-tile.armed .ap-name, .key:not(.k-cover) .k-label) { color: var(--text); }
+ body[data-theme="white"] #offline,
+ body[data-theme="white"] :is(.q-alert, .ps-btn.danger, .dk-btn.danger, .ap-btn.deny, .ap-risk, .chg.down,
+-  .g-sub.hot, .w-command.bad .cmd-o, .bt-row.low .bt-pct, .toast.err) { color: var(--err); }
+-body[data-theme="white"] :is(.chg.up, .toast.ok) { color: var(--ok); }
++  .g-sub.hot, .w-command.bad .cmd-o, .bt-row.low .bt-pct) { color: var(--err); }
++body[data-theme="white"] .chg.up { color: var(--ok); }
+ body[data-theme="white"] :is(.wb-check-row strong.wb-unknown, .st-error, .ha-err, .ag-err,
+-  .pi .lbl b.sess, .toast.warn) { color: var(--net); }
++  .pi .lbl b.sess) { color: var(--net); }
+ body[data-theme="white"] :is(.obs-pill, #wake button, .key:not(.k-cover)) {
+   background-color: var(--card-hi);
+   border-color: var(--line);
